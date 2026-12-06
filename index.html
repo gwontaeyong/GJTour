@@ -9,59 +9,39 @@
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root {
   --bg: #FFFFFF;
-  --bg-sheet: #F6F5F3;
+  --bg-sheet: #F7F6F4;
   --bg-card: #FFFFFF;
   --fg: #191919;
   --fg-sub: #666660;
   --fg-hint: #9E9E96;
   --accent: #C0392B;
   --border: #E6E4DF;
-  --shadow: 0 -4px 24px rgba(0,0,0,0.08);
   --visited: #1B7A44;
   --visited-bg: #E6F4EC;
-  --unvisited: #A67C00;
+  --unvisited: #C68A00;
   --unvisited-bg: #FFF8E1;
   --wiki: #3F51B5;
   --wiki-bg: #E8EAF6;
-  --radius: 16px;
   --font: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #111110;
-    --bg-sheet: #1A1A18;
-    --bg-card: #232320;
-    --fg: #EAEAE5;
-    --fg-sub: #9A9A92;
-    --fg-hint: #6A6A63;
-    --accent: #E5574B;
-    --border: #333330;
-    --shadow: 0 -4px 24px rgba(0,0,0,0.4);
-    --visited: #5ECC80;
-    --visited-bg: #1A2E22;
-    --unvisited: #D4B84A;
-    --unvisited-bg: #2A2718;
-    --wiki: #7986CB;
-    --wiki-bg: #1E2038;
+    --bg: #111110; --bg-sheet: #1A1A18; --bg-card: #232320;
+    --fg: #EAEAE5; --fg-sub: #9A9A92; --fg-hint: #6A6A63;
+    --accent: #E5574B; --border: #333330;
+    --visited: #5ECC80; --visited-bg: #1A2E22;
+    --unvisited: #D4B84A; --unvisited-bg: #2A2718;
+    --wiki: #7986CB; --wiki-bg: #1E2038;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #111110;
-  --bg-sheet: #1A1A18;
-  --bg-card: #232320;
-  --fg: #EAEAE5;
-  --fg-sub: #9A9A92;
-  --fg-hint: #6A6A63;
-  --accent: #E5574B;
-  --border: #333330;
-  --shadow: 0 -4px 24px rgba(0,0,0,0.4);
-  --visited: #5ECC80;
-  --visited-bg: #1A2E22;
-  --unvisited: #D4B84A;
-  --unvisited-bg: #2A2718;
-  --wiki: #7986CB;
-  --wiki-bg: #1E2038;
+  --bg: #111110; --bg-sheet: #1A1A18; --bg-card: #232320;
+  --fg: #EAEAE5; --fg-sub: #9A9A92; --fg-hint: #6A6A63;
+  --accent: #E5574B; --border: #333330;
+  --visited: #5ECC80; --visited-bg: #1A2E22;
+  --unvisited: #D4B84A; --unvisited-bg: #2A2718;
+  --wiki: #7986CB; --wiki-bg: #1E2038;
   color-scheme: dark;
 }
 html, body { height: 100%; overflow: hidden; }
@@ -70,271 +50,188 @@ body {
   color: var(--fg);
   font-family: var(--font);
   -webkit-font-smoothing: antialiased;
-  position: relative;
+  display: flex;
+  flex-direction: column;
 }
 
-/* Map fills the screen */
-#map { position: absolute; inset: 0; z-index: 0; }
+/* Map area */
+#map { flex: 1; min-height: 0; position: relative; }
 
-/* Top bar overlay on map */
+/* Top overlay */
 .top-bar {
   position: absolute;
-  top: 0;
-  left: 0; right: 0;
-  z-index: 10;
-  padding: calc(env(safe-area-inset-top, 12px) + 12px) 16px 0;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 0;
   pointer-events: none;
 }
 .top-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   pointer-events: auto;
   background: var(--bg);
-  border-radius: 14px;
-  padding: 10px 16px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.1);
-  margin-bottom: 10px;
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
 }
-.top-title h1 {
-  font-size: 16px;
-  font-weight: 700;
-  flex: 1;
-  min-width: 0;
-}
+.top-title h1 { font-size: 15px; font-weight: 700; }
 .top-title .venue-link {
-  font-size: 12px;
-  color: var(--accent);
-  text-decoration: none;
-  font-weight: 600;
-  white-space: nowrap;
+  font-size: 12px; color: var(--accent);
+  text-decoration: none; font-weight: 600; white-space: nowrap;
 }
 .chips-wrap {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  pointer-events: auto;
-  padding-bottom: 4px;
+  display: flex; gap: 6px;
+  overflow-x: auto; scrollbar-width: none;
+  pointer-events: auto; padding-bottom: 4px;
 }
 .chips-wrap::-webkit-scrollbar { display: none; }
 .chip {
-  flex-shrink: 0;
-  padding: 8px 14px;
-  border-radius: 100px;
-  border: none;
-  font-family: var(--font);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s;
-  white-space: nowrap;
-  background: var(--bg);
-  color: var(--fg-sub);
+  flex-shrink: 0; padding: 7px 14px; border-radius: 100px;
+  border: none; font-family: var(--font); font-size: 13px; font-weight: 600;
+  cursor: pointer; white-space: nowrap;
+  background: var(--bg); color: var(--fg-sub);
   box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+  transition: all 0.15s;
 }
 .chip.active { background: var(--fg); color: var(--bg); }
 .chip[data-cat="visited"].active { background: var(--visited); color: #fff; }
 .chip[data-cat="unvisited"].active { background: var(--unvisited); color: #fff; }
 .chip[data-cat="wiki"].active { background: var(--wiki); color: #fff; }
 
-/* Bottom sheet */
-.sheet {
-  position: absolute;
-  bottom: 0; left: 0; right: 0;
-  z-index: 20;
+/* Bottom panel */
+.panel {
+  flex-shrink: 0;
   background: var(--bg-sheet);
-  border-radius: var(--radius) var(--radius) 0 0;
-  box-shadow: var(--shadow);
+  border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  max-height: 55vh;
-  transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  transition: height 0.35s cubic-bezier(0.4,0,0.2,1);
+  overflow: hidden;
+  position: relative;
 }
-.sheet.expanded { max-height: 85vh; }
-.sheet-handle {
-  display: flex;
-  justify-content: center;
-  padding: 10px 0 6px;
-  cursor: grab;
-  flex-shrink: 0;
+.panel-handle {
+  display: flex; justify-content: center; align-items: center;
+  padding: 8px 0; cursor: pointer; flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
 }
-.sheet-handle::after {
-  content: '';
-  width: 36px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--border);
+.panel-handle::after {
+  content: ''; width: 36px; height: 4px;
+  border-radius: 2px; background: var(--border);
 }
-.sheet-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 20px 10px;
-  flex-shrink: 0;
+.panel-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px 8px; flex-shrink: 0;
 }
-.sheet-header h2 {
-  font-size: 15px;
-  font-weight: 700;
-}
-.sheet-count {
-  font-size: 13px;
-  color: var(--fg-hint);
-  font-variant-numeric: tabular-nums;
-}
-.sheet-sort {
-  display: flex;
-  gap: 4px;
-  padding: 0 20px 12px;
-  flex-shrink: 0;
+.panel-head h2 { font-size: 15px; font-weight: 700; }
+.panel-count { font-size: 13px; color: var(--fg-hint); font-variant-numeric: tabular-nums; }
+.panel-sort {
+  display: flex; gap: 4px; padding: 0 16px 10px; flex-shrink: 0;
 }
 .sort-btn {
-  padding: 5px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: transparent;
-  font-family: var(--font);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--fg-sub);
-  cursor: pointer;
-  transition: all 0.15s;
+  padding: 5px 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: transparent; font-family: var(--font); font-size: 12px;
+  font-weight: 500; color: var(--fg-sub); cursor: pointer; transition: all 0.15s;
 }
-.sort-btn.active {
-  background: var(--fg);
-  color: var(--bg);
-  border-color: var(--fg);
+.sort-btn.active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.panel-toggle {
+  position: absolute; top: 6px; right: 16px;
+  background: none; border: none; cursor: pointer;
+  font-size: 18px; color: var(--fg-sub); padding: 4px;
+  font-family: var(--font); line-height: 1;
 }
 .card-list {
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow-y: auto; overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  flex: 1;
-  padding: 0 16px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  flex: 1; min-height: 0;
+  padding: 0 12px 12px;
+  display: flex; flex-direction: column; gap: 8px;
 }
 
 /* Cards */
 .card {
-  background: var(--bg-card);
-  border: 1.5px solid var(--border);
-  border-radius: 14px;
-  padding: 14px 16px;
-  cursor: pointer;
-  transition: all 0.15s;
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
+  background: var(--bg-card); border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 12px 14px;
+  cursor: pointer; transition: all 0.15s;
+  display: flex; gap: 12px; align-items: flex-start;
+  flex-shrink: 0;
 }
 .card:active, .card.highlight {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent);
 }
 .card-num {
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 700;
-  color: #fff;
-  margin-top: 2px;
+  flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: #fff; margin-top: 1px;
 }
 .card-num.visited { background: var(--visited); }
 .card-num.unvisited { background: var(--unvisited); }
 .card-num.wiki { background: var(--wiki); }
-.card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.card-name {
-  font-size: 15px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
+.card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.card-name { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
 .card-tag {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 4px;
-  letter-spacing: 0.02em;
-  flex-shrink: 0;
+  font-size: 10px; font-weight: 700; padding: 2px 6px;
+  border-radius: 4px; letter-spacing: 0.02em; flex-shrink: 0;
 }
 .card-tag.visited { background: var(--visited-bg); color: var(--visited); }
 .card-tag.unvisited { background: var(--unvisited-bg); color: var(--unvisited); }
 .card-tag.wiki { background: var(--wiki-bg); color: var(--wiki); }
-.card-info {
-  font-size: 12px;
-  color: var(--fg-sub);
-  line-height: 1.5;
-}
+.card-info { font-size: 12px; color: var(--fg-sub); line-height: 1.4; }
 .card-dist {
-  display: flex;
-  gap: 12px;
-  font-size: 11px;
-  color: var(--fg-hint);
+  display: flex; gap: 10px; font-size: 11px; color: var(--fg-hint);
   font-variant-numeric: tabular-nums;
 }
 .card-dist strong { color: var(--fg); font-weight: 600; }
-.card-memo {
-  font-size: 12px;
-  color: var(--accent);
-  margin-top: 2px;
-}
-.card-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 4px;
-}
+.card-memo { font-size: 12px; color: var(--accent); margin-top: 1px; }
+.card-actions { display: flex; gap: 6px; margin-top: 3px; }
 .card-actions a {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--fg-sub);
-  text-decoration: none;
-  padding: 4px 10px;
-  border-radius: 6px;
-  background: var(--bg-sheet);
-  transition: color 0.15s;
+  font-size: 11px; font-weight: 600; color: var(--fg-sub);
+  text-decoration: none; padding: 3px 8px; border-radius: 6px;
+  background: var(--bg-sheet); transition: color 0.15s;
 }
 .card-actions a:active { color: var(--accent); }
+.empty-msg { text-align: center; padding: 24px; color: var(--fg-hint); font-size: 13px; }
 
-.empty-msg {
-  text-align: center;
-  padding: 32px;
-  color: var(--fg-hint);
-  font-size: 13px;
+/* Desktop: side-by-side layout */
+@media (min-width: 768px) {
+  body { flex-direction: row; }
+  #map { flex: 1; height: 100%; }
+  .panel {
+    width: 380px; height: 100% !important;
+    border-top: none; border-left: 1px solid var(--border);
+  }
+  .panel-handle { display: none; }
+  .panel-toggle { display: none; }
+  .card-list { padding-bottom: 20px; }
 }
 </style>
 </head>
 <body>
 
-<div id="map"></div>
-
-<div class="top-bar">
-  <div class="top-title">
-    <h1>광주 맛집 가이드</h1>
-    <a class="venue-link" href="https://place.map.kakao.com/19883134" target="_blank" rel="noopener">라붐웨딩홀 →</a>
-  </div>
-  <div class="chips-wrap" id="catChips">
-    <button class="chip active" data-cat="all">전체</button>
-    <button class="chip" data-cat="visited">가본집</button>
-    <button class="chip" data-cat="unvisited">안가본집</button>
-    <button class="chip" data-cat="wiki">맛집위키</button>
+<div id="map">
+  <div class="top-bar">
+    <div class="top-title">
+      <h1>광주 맛집 가이드</h1>
+      <a class="venue-link" href="https://place.map.kakao.com/19883134" target="_blank" rel="noopener">라붐웨딩홀 →</a>
+    </div>
+    <div class="chips-wrap" id="catChips">
+      <button class="chip active" data-cat="all">전체</button>
+      <button class="chip" data-cat="visited">가본집</button>
+      <button class="chip" data-cat="unvisited">안가본집</button>
+      <button class="chip" data-cat="wiki">맛집위키</button>
+    </div>
   </div>
 </div>
 
-<div class="sheet" id="sheet">
-  <div class="sheet-handle" id="sheetHandle"></div>
-  <div class="sheet-header">
+<div class="panel" id="panel">
+  <div class="panel-handle" id="panelHandle"></div>
+  <button class="panel-toggle" id="panelToggle">▼</button>
+  <div class="panel-head">
     <h2>추천 식당</h2>
-    <span class="sheet-count" id="sheetCount"></span>
+    <span class="panel-count" id="panelCount"></span>
   </div>
-  <div class="sheet-sort" id="sortBtns">
+  <div class="panel-sort" id="sortBtns">
     <button class="sort-btn active" data-sort="venue">식장 가까운순</button>
     <button class="sort-btn" data-sort="station">역 가까운순</button>
   </div>
@@ -361,158 +258,150 @@ const DATA = [
   {id:15,name:"버들동",addr:"광산구 선운로2번길 59-5",cat:"일본식주점",phone:"010-8374-4877",venue:5669,station:1688,url:"http://place.map.kakao.com/1201064468",memo:"",lat:35.14650357755727,lng:126.77570759289175,tag:"unvisited"}
 ];
 
-const VENUE = { lat: 35.1484587862296, lng: 126.838012401668 };
-const STATION = { lat: 35.13766750683345, lng: 126.79080503506053 };
+const VENUE = {lat:35.1484587862296,lng:126.838012401668};
+const STATION = {lat:35.13766750683345,lng:126.79080503506053};
+const COLORS = {visited:'#1B7A44',unvisited:'#C68A00',wiki:'#3F51B5'};
+const TAG_LABEL = {visited:'가본집',unvisited:'안가본집',wiki:'맛집위키'};
 
-const COLORS = { visited: '#1B7A44', unvisited: '#C68A00', wiki: '#3F51B5' };
-const TAG_LABEL = { visited: '가본집', unvisited: '안가본집', wiki: '맛집위키' };
+let map, markers=[], currentCat='all', currentSort='venue', highlightId=null;
+let panelState = 'peek'; // peek, open, closed
 
-let map, markers = [], currentCat = 'all', currentSort = 'venue', highlightId = null;
+function formatDist(m){return m>=1000?(m/1000).toFixed(1)+'km':m+'m'}
 
-function formatDist(m) {
-  return m >= 1000 ? (m/1000).toFixed(1) + 'km' : m + 'm';
+function createMarkerSvg(color, label) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="40" viewBox="0 0 30 40"><path d="M15 0C6.7 0 0 6.7 0 15c0 11.2 15 25 15 25s15-13.8 15-25C30 6.7 23.3 0 15 0z" fill="${color}"/><circle cx="15" cy="14" r="7.5" fill="white" opacity=".9"/><text x="15" y="17.5" text-anchor="middle" font-size="10" font-weight="bold" fill="${color}" font-family="sans-serif">${label}</text></svg>`;
+}
+function createSpecialSvg(emoji) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="white" stroke="#C0392B" stroke-width="2.5"/><text x="20" y="26" text-anchor="middle" font-size="18">${emoji}</text></svg>`;
+}
+function markerImage(svg, w, h, ox, oy) {
+  return new kakao.maps.MarkerImage('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg), new kakao.maps.Size(w,h), {offset:new kakao.maps.Point(ox,oy)});
 }
 
-function createMarkerImage(color, label) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42">
-    <path d="M16 0C7.16 0 0 7.16 0 16c0 12 16 26 16 26s16-14 16-26C32 7.16 24.84 0 16 0z" fill="${color}"/>
-    <circle cx="16" cy="15" r="8" fill="white" fill-opacity="0.9"/>
-    <text x="16" y="19" text-anchor="middle" font-size="10" font-weight="bold" fill="${color}" font-family="sans-serif">${label}</text>
-  </svg>`;
-  const encoded = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  return new kakao.maps.MarkerImage(
-    encoded,
-    new kakao.maps.Size(32, 42),
-    { offset: new kakao.maps.Point(16, 42) }
-  );
+// Panel height management
+const PEEK_H = 180;
+const panel = document.getElementById('panel');
+const toggle = document.getElementById('panelToggle');
+
+function isMobile() { return window.innerWidth < 768; }
+
+function setPanelState(state) {
+  panelState = state;
+  if (!isMobile()) return;
+  if (state === 'closed') {
+    panel.style.height = '44px';
+    toggle.textContent = '▲';
+  } else if (state === 'peek') {
+    panel.style.height = PEEK_H + 'px';
+    toggle.textContent = '▲';
+  } else {
+    panel.style.height = '65vh';
+    toggle.textContent = '▼';
+  }
+  setTimeout(() => { if(map) map.relayout(); }, 360);
 }
 
-function createSpecialMarker(emoji) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44">
-    <circle cx="22" cy="22" r="20" fill="white" stroke="#C0392B" stroke-width="2.5"/>
-    <text x="22" y="28" text-anchor="middle" font-size="20">${emoji}</text>
-  </svg>`;
-  const encoded = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  return new kakao.maps.MarkerImage(
-    encoded,
-    new kakao.maps.Size(44, 44),
-    { offset: new kakao.maps.Point(22, 22) }
-  );
-}
+document.getElementById('panelHandle').addEventListener('click', () => {
+  if (panelState === 'closed') setPanelState('peek');
+  else if (panelState === 'peek') setPanelState('open');
+  else setPanelState('peek');
+});
+toggle.addEventListener('click', () => {
+  if (panelState === 'open') setPanelState('peek');
+  else if (panelState === 'peek') setPanelState('closed');
+  else setPanelState('peek');
+});
 
+// Touch drag on handle
+let dragStart = null;
+const handle = document.getElementById('panelHandle');
+handle.addEventListener('touchstart', e => { dragStart = e.touches[0].clientY; }, {passive:true});
+handle.addEventListener('touchmove', e => {
+  if (dragStart === null) return;
+  const dy = dragStart - e.touches[0].clientY;
+  if (Math.abs(dy) > 30) {
+    if (dy > 0) setPanelState(panelState === 'closed' ? 'peek' : 'open');
+    else setPanelState(panelState === 'open' ? 'peek' : 'closed');
+    dragStart = null;
+  }
+}, {passive:true});
+handle.addEventListener('touchend', () => { dragStart = null; }, {passive:true});
+
+// Init
 kakao.maps.load(function() {
-  const container = document.getElementById('map');
-  map = new kakao.maps.Map(container, {
+  map = new kakao.maps.Map(document.getElementById('map'), {
     center: new kakao.maps.LatLng(VENUE.lat, VENUE.lng),
     level: 7
   });
 
-  // Venue marker
-  new kakao.maps.Marker({
-    map: map,
-    position: new kakao.maps.LatLng(VENUE.lat, VENUE.lng),
-    image: createSpecialMarker('💒'),
-    zIndex: 10
-  });
+  new kakao.maps.Marker({map, position: new kakao.maps.LatLng(VENUE.lat, VENUE.lng), image: markerImage(createSpecialSvg('💒'),40,40,20,20), zIndex:10});
+  new kakao.maps.Marker({map, position: new kakao.maps.LatLng(STATION.lat, STATION.lng), image: markerImage(createSpecialSvg('🚄'),40,40,20,20), zIndex:10});
 
-  // Station marker
-  new kakao.maps.Marker({
-    map: map,
-    position: new kakao.maps.LatLng(STATION.lat, STATION.lng),
-    image: createSpecialMarker('🚄'),
-    zIndex: 10
-  });
-
+  if (isMobile()) setPanelState('peek');
   renderAll();
+  fitBounds();
 });
 
-function renderAll() {
-  renderMarkers();
-  renderCards();
-}
-
-function renderMarkers() {
-  markers.forEach(m => m.marker.setMap(null));
-  markers = [];
-
+function fitBounds() {
   const filtered = getFiltered();
-  let idx = 1;
-  filtered.forEach(p => {
-    const color = COLORS[p.tag];
-    const img = createMarkerImage(color, idx);
-    const marker = new kakao.maps.Marker({
-      map: map,
-      position: new kakao.maps.LatLng(p.lat, p.lng),
-      image: img,
-      zIndex: 5
-    });
-
-    const infoContent = `<div style="padding:8px 12px;font-size:13px;font-family:'Noto Sans KR',sans-serif;white-space:nowrap;font-weight:600;border-radius:8px;background:#fff;color:#191919;box-shadow:0 2px 8px rgba(0,0,0,0.15)">${p.name}</div>`;
-    const info = new kakao.maps.InfoWindow({ content: infoContent, removable: false });
-
-    kakao.maps.event.addListener(marker, 'click', function() {
-      selectPlace(p.id);
-    });
-    kakao.maps.event.addListener(marker, 'mouseover', function() {
-      info.open(map, marker);
-    });
-    kakao.maps.event.addListener(marker, 'mouseout', function() {
-      info.close();
-    });
-
-    markers.push({ marker, info, id: p.id });
-    idx++;
-  });
+  if (filtered.length === 0) return;
+  const bounds = new kakao.maps.LatLngBounds();
+  bounds.extend(new kakao.maps.LatLng(VENUE.lat, VENUE.lng));
+  bounds.extend(new kakao.maps.LatLng(STATION.lat, STATION.lng));
+  filtered.forEach(p => bounds.extend(new kakao.maps.LatLng(p.lat, p.lng)));
+  map.setBounds(bounds, 60);
 }
 
 function getFiltered() {
-  let list = DATA.filter(p => currentCat === 'all' || p.tag === currentCat);
-  const key = currentSort === 'venue' ? 'venue' : 'station';
-  list.sort((a, b) => a[key] - b[key]);
+  let list = DATA.filter(p => currentCat==='all' || p.tag===currentCat);
+  list.sort((a,b) => a[currentSort] - b[currentSort]);
   return list;
+}
+
+function renderAll() { renderMarkers(); renderCards(); }
+
+function renderMarkers() {
+  markers.forEach(m => { m.marker.setMap(null); });
+  markers = [];
+  const filtered = getFiltered();
+  filtered.forEach((p, i) => {
+    const img = markerImage(createMarkerSvg(COLORS[p.tag], i+1), 30, 40, 15, 40);
+    const marker = new kakao.maps.Marker({map, position: new kakao.maps.LatLng(p.lat, p.lng), image: img, zIndex:5});
+    const info = new kakao.maps.InfoWindow({
+      content: `<div style="padding:6px 10px;font-size:13px;font-family:'Noto Sans KR',sans-serif;white-space:nowrap;font-weight:600;border-radius:8px;background:#fff;color:#191919;box-shadow:0 2px 8px rgba(0,0,0,.15)">${p.name}</div>`,
+      removable: false
+    });
+    kakao.maps.event.addListener(marker,'click',() => selectPlace(p.id));
+    kakao.maps.event.addListener(marker,'mouseover',() => info.open(map,marker));
+    kakao.maps.event.addListener(marker,'mouseout',() => info.close());
+    markers.push({marker, info, id: p.id});
+  });
 }
 
 function renderCards() {
   const list = getFiltered();
+  document.getElementById('panelCount').textContent = list.length + '곳';
   const container = document.getElementById('cardList');
-  document.getElementById('sheetCount').textContent = list.length + '곳';
+  if (!list.length) { container.innerHTML = '<div class="empty-msg">준비중입니다</div>'; return; }
 
-  if (list.length === 0) {
-    container.innerHTML = '<div class="empty-msg">준비중입니다</div>';
-    return;
-  }
-
-  let html = '';
-  list.forEach((p, i) => {
+  container.innerHTML = list.map((p, i) => {
     const hl = p.id === highlightId ? ' highlight' : '';
-    const tagCls = p.tag;
-    const memoHtml = p.memo ? `<div class="card-memo">"${p.memo}"</div>` : '';
-    const phoneHtml = p.phone ? `<a href="tel:${p.phone}">${p.phone}</a>` : '';
-
-    html += `<div class="card${hl}" data-id="${p.id}">
-      <div class="card-num ${tagCls}">${i + 1}</div>
+    const memo = p.memo ? `<div class="card-memo">"${p.memo}"</div>` : '';
+    const phone = p.phone ? `<a href="tel:${p.phone}">${p.phone}</a>` : '';
+    return `<div class="card${hl}" data-id="${p.id}">
+      <div class="card-num ${p.tag}">${i+1}</div>
       <div class="card-body">
-        <div class="card-name">
-          ${p.name}
-          <span class="card-tag ${tagCls}">${TAG_LABEL[p.tag]}</span>
-        </div>
+        <div class="card-name">${p.name}<span class="card-tag ${p.tag}">${TAG_LABEL[p.tag]}</span></div>
         <div class="card-info">${p.cat} · ${p.addr}</div>
-        <div class="card-dist">
-          <span>식장 <strong>${formatDist(p.venue)}</strong></span>
-          <span>송정역 <strong>${formatDist(p.station)}</strong></span>
-        </div>
-        ${memoHtml}
-        <div class="card-actions">
-          ${phoneHtml}
-          <a href="${p.url}" target="_blank" rel="noopener">카카오맵에서 보기</a>
-        </div>
+        <div class="card-dist"><span>식장 <strong>${formatDist(p.venue)}</strong></span><span>송정역 <strong>${formatDist(p.station)}</strong></span></div>
+        ${memo}
+        <div class="card-actions">${phone}<a href="${p.url}" target="_blank" rel="noopener">카카오맵에서 보기</a></div>
       </div>
     </div>`;
-  });
-  container.innerHTML = html;
+  }).join('');
 
   container.querySelectorAll('.card').forEach(card => {
-    card.addEventListener('click', (e) => {
+    card.addEventListener('click', e => {
       if (e.target.closest('a')) return;
       selectPlace(parseInt(card.dataset.id));
     });
@@ -522,25 +411,17 @@ function renderCards() {
 function selectPlace(id) {
   highlightId = id;
   const p = DATA.find(d => d.id === id);
-  if (p) {
-    map.panTo(new kakao.maps.LatLng(p.lat, p.lng));
-    map.setLevel(4);
-  }
+  if (p) { map.panTo(new kakao.maps.LatLng(p.lat, p.lng)); map.setLevel(4); }
   renderCards();
-
+  if (isMobile() && panelState === 'closed') setPanelState('peek');
   const card = document.querySelector(`.card[data-id="${id}"]`);
-  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
+  if (card) card.scrollIntoView({behavior:'smooth', block:'nearest'});
+  markers.forEach(m => m.info.close());
   const m = markers.find(m => m.id === id);
-  if (m) {
-    markers.forEach(x => x.info.close());
-    const infoContent = `<div style="padding:8px 12px;font-size:13px;font-family:'Noto Sans KR',sans-serif;white-space:nowrap;font-weight:600;border-radius:8px;background:#fff;color:#191919;box-shadow:0 2px 8px rgba(0,0,0,0.15)">${p.name}</div>`;
-    m.info.setContent(infoContent);
-    m.info.open(map, m.marker);
-  }
+  if (m && p) { m.info.open(map, m.marker); }
 }
 
-// Category chips
+// Category
 document.getElementById('catChips').addEventListener('click', e => {
   const chip = e.target.closest('.chip');
   if (!chip) return;
@@ -548,40 +429,28 @@ document.getElementById('catChips').addEventListener('click', e => {
   document.querySelectorAll('#catChips .chip').forEach(c => c.classList.remove('active'));
   chip.classList.add('active');
   highlightId = null;
-
-  const filtered = getFiltered();
-  if (filtered.length > 0) {
-    const bounds = new kakao.maps.LatLngBounds();
-    bounds.extend(new kakao.maps.LatLng(VENUE.lat, VENUE.lng));
-    filtered.forEach(p => bounds.extend(new kakao.maps.LatLng(p.lat, p.lng)));
-    map.setBounds(bounds, 80);
-  }
   renderAll();
+  fitBounds();
 });
 
-// Sort buttons
+// Sort
 document.getElementById('sortBtns').addEventListener('click', e => {
   const btn = e.target.closest('.sort-btn');
   if (!btn) return;
   currentSort = btn.dataset.sort;
   document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-
-  if (currentSort === 'station') {
-    map.panTo(new kakao.maps.LatLng(STATION.lat, STATION.lng));
-    map.setLevel(5);
-  } else {
-    map.panTo(new kakao.maps.LatLng(VENUE.lat, VENUE.lng));
-    map.setLevel(5);
-  }
+  const target = currentSort === 'station' ? STATION : VENUE;
+  map.panTo(new kakao.maps.LatLng(target.lat, target.lng));
+  map.setLevel(5);
   renderAll();
 });
 
-// Sheet drag
-let sheetExpanded = false;
-document.getElementById('sheetHandle').addEventListener('click', () => {
-  sheetExpanded = !sheetExpanded;
-  document.getElementById('sheet').classList.toggle('expanded', sheetExpanded);
+// Resize handler
+window.addEventListener('resize', () => {
+  if (!isMobile()) { panel.style.height = ''; }
+  else if (!panel.style.height) { setPanelState('peek'); }
+  if (map) map.relayout();
 });
 </script>
 </body>
