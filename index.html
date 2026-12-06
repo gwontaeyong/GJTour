@@ -1,440 +1,588 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>광주 맛집 가이드</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: single-column mobile-first card list with sticky filter bar */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root {
-  --bg: #FAFAF8;
+  --bg: #FFFFFF;
+  --bg-sheet: #F6F5F3;
   --bg-card: #FFFFFF;
-  --fg: #1A1A1A;
-  --fg-muted: #6B6B6B;
-  --accent: #B8463E;
-  --accent-soft: #F3E8E6;
-  --border: #E8E5E0;
-  --tag-visited: #2D6A4F;
-  --tag-visited-bg: #E9F5EE;
-  --tag-unvisited: #7B6B28;
-  --tag-unvisited-bg: #FBF6E3;
-  --tag-wiki: #4A5899;
-  --tag-wiki-bg: #EAECF6;
-  --radius: 14px;
-  --font-display: 'Noto Serif KR', serif;
-  --font-body: 'Noto Sans KR', sans-serif;
+  --fg: #191919;
+  --fg-sub: #666660;
+  --fg-hint: #9E9E96;
+  --accent: #C0392B;
+  --border: #E6E4DF;
+  --shadow: 0 -4px 24px rgba(0,0,0,0.08);
+  --visited: #1B7A44;
+  --visited-bg: #E6F4EC;
+  --unvisited: #A67C00;
+  --unvisited-bg: #FFF8E1;
+  --wiki: #3F51B5;
+  --wiki-bg: #E8EAF6;
+  --radius: 16px;
+  --font: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #141413;
-    --bg-card: #1E1E1C;
-    --fg: #E8E6E1;
-    --fg-muted: #8A8A85;
-    --accent: #D4756E;
-    --accent-soft: #2E2220;
-    --border: #2E2D2A;
-    --tag-visited: #6FCF97;
-    --tag-visited-bg: #1A2E22;
-    --tag-unvisited: #D4C46A;
-    --tag-unvisited-bg: #2A2718;
-    --tag-wiki: #8B9ADB;
-    --tag-wiki-bg: #1E2038;
+    --bg: #111110;
+    --bg-sheet: #1A1A18;
+    --bg-card: #232320;
+    --fg: #EAEAE5;
+    --fg-sub: #9A9A92;
+    --fg-hint: #6A6A63;
+    --accent: #E5574B;
+    --border: #333330;
+    --shadow: 0 -4px 24px rgba(0,0,0,0.4);
+    --visited: #5ECC80;
+    --visited-bg: #1A2E22;
+    --unvisited: #D4B84A;
+    --unvisited-bg: #2A2718;
+    --wiki: #7986CB;
+    --wiki-bg: #1E2038;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #141413;
-  --bg-card: #1E1E1C;
-  --fg: #E8E6E1;
-  --fg-muted: #8A8A85;
-  --accent: #D4756E;
-  --accent-soft: #2E2220;
-  --border: #2E2D2A;
-  --tag-visited: #6FCF97;
-  --tag-visited-bg: #1A2E22;
-  --tag-unvisited: #D4C46A;
-  --tag-unvisited-bg: #2A2718;
-  --tag-wiki: #8B9ADB;
-  --tag-wiki-bg: #1E2038;
+  --bg: #111110;
+  --bg-sheet: #1A1A18;
+  --bg-card: #232320;
+  --fg: #EAEAE5;
+  --fg-sub: #9A9A92;
+  --fg-hint: #6A6A63;
+  --accent: #E5574B;
+  --border: #333330;
+  --shadow: 0 -4px 24px rgba(0,0,0,0.4);
+  --visited: #5ECC80;
+  --visited-bg: #1A2E22;
+  --unvisited: #D4B84A;
+  --unvisited-bg: #2A2718;
+  --wiki: #7986CB;
+  --wiki-bg: #1E2038;
   color-scheme: dark;
 }
+html, body { height: 100%; overflow: hidden; }
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: var(--font-body);
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 0;
+  font-family: var(--font);
   -webkit-font-smoothing: antialiased;
-}
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0 0 auto;
-  height: env(safe-area-inset-top, 0px);
-  z-index: 10;
-  background: var(--bg);
+  position: relative;
 }
 
-/* Hero */
-.hero {
-  text-align: center;
-  padding: 48px 0 32px;
+/* Map fills the screen */
+#map { position: absolute; inset: 0; z-index: 0; }
+
+/* Top bar overlay on map */
+.top-bar {
+  position: absolute;
+  top: 0;
+  left: 0; right: 0;
+  z-index: 10;
+  padding: calc(env(safe-area-inset-top, 12px) + 12px) 16px 0;
+  pointer-events: none;
 }
-.hero-label {
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 12px;
-}
-.hero h1 {
-  font-family: var(--font-display);
-  font-size: 32px;
-  font-weight: 900;
-  line-height: 1.3;
-  margin: 0;
-  text-wrap: balance;
-}
-.hero-sub {
-  margin-top: 10px;
-  font-size: 14px;
-  color: var(--fg-muted);
-  line-height: 1.6;
-}
-.hero-venue {
-  display: inline-flex;
+.top-title {
+  display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 16px;
-  padding: 8px 16px;
-  background: var(--accent-soft);
-  border-radius: 100px;
-  font-size: 13px;
-  font-weight: 500;
+  gap: 8px;
+  pointer-events: auto;
+  background: var(--bg);
+  border-radius: 14px;
+  padding: 10px 16px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+  margin-bottom: 10px;
+}
+.top-title h1 {
+  font-size: 16px;
+  font-weight: 700;
+  flex: 1;
+  min-width: 0;
+}
+.top-title .venue-link {
+  font-size: 12px;
   color: var(--accent);
   text-decoration: none;
+  font-weight: 600;
+  white-space: nowrap;
 }
-.hero-venue svg { flex-shrink: 0; }
-
-/* Sort / Filter bar */
-.controls {
-  position: sticky;
-  top: env(safe-area-inset-top, 0px);
-  z-index: 5;
-  background: var(--bg);
-  padding: 12px 0;
+.chips-wrap {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.filter-row {
-  display: flex;
-  gap: 8px;
+  gap: 6px;
   overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
+  pointer-events: auto;
+  padding-bottom: 4px;
 }
-.filter-row::-webkit-scrollbar { display: none; }
+.chips-wrap::-webkit-scrollbar { display: none; }
 .chip {
   flex-shrink: 0;
-  padding: 7px 14px;
+  padding: 8px 14px;
   border-radius: 100px;
-  border: 1.5px solid var(--border);
-  background: transparent;
-  font-family: var(--font-body);
+  border: none;
+  font-family: var(--font);
   font-size: 13px;
-  font-weight: 500;
-  color: var(--fg-muted);
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.15s;
   white-space: nowrap;
+  background: var(--bg);
+  color: var(--fg-sub);
+  box-shadow: 0 1px 6px rgba(0,0,0,0.1);
 }
-.chip.active {
+.chip.active { background: var(--fg); color: var(--bg); }
+.chip[data-cat="visited"].active { background: var(--visited); color: #fff; }
+.chip[data-cat="unvisited"].active { background: var(--unvisited); color: #fff; }
+.chip[data-cat="wiki"].active { background: var(--wiki); color: #fff; }
+
+/* Bottom sheet */
+.sheet {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  z-index: 20;
+  background: var(--bg-sheet);
+  border-radius: var(--radius) var(--radius) 0 0;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  max-height: 55vh;
+  transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.sheet.expanded { max-height: 85vh; }
+.sheet-handle {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 6px;
+  cursor: grab;
+  flex-shrink: 0;
+}
+.sheet-handle::after {
+  content: '';
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+}
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px 10px;
+  flex-shrink: 0;
+}
+.sheet-header h2 {
+  font-size: 15px;
+  font-weight: 700;
+}
+.sheet-count {
+  font-size: 13px;
+  color: var(--fg-hint);
+  font-variant-numeric: tabular-nums;
+}
+.sheet-sort {
+  display: flex;
+  gap: 4px;
+  padding: 0 20px 12px;
+  flex-shrink: 0;
+}
+.sort-btn {
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg-sub);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sort-btn.active {
   background: var(--fg);
   color: var(--bg);
   border-color: var(--fg);
 }
-
-/* Place list */
-.place-list {
+.card-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  flex: 1;
+  padding: 0 16px 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding-bottom: 80px;
-}
-.place-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  text-decoration: none;
-  color: inherit;
-  transition: border-color 0.15s;
-}
-.place-card:active {
-  border-color: var(--accent);
-}
-.card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
   gap: 8px;
 }
-.card-top h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.4;
-  min-width: 0;
-}
-.tag {
-  flex-shrink: 0;
-  padding: 3px 10px;
-  border-radius: 100px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-.tag-visited { background: var(--tag-visited-bg); color: var(--tag-visited); }
-.tag-unvisited { background: var(--tag-unvisited-bg); color: var(--tag-unvisited); }
-.tag-wiki { background: var(--tag-wiki-bg); color: var(--tag-wiki); }
 
-.card-category {
-  font-size: 13px;
-  color: var(--fg-muted);
-}
-.card-distances {
+/* Cards */
+.card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all 0.15s;
   display: flex;
-  gap: 16px;
+  gap: 14px;
+  align-items: flex-start;
+}
+.card:active, .card.highlight {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.card-num {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  margin-top: 2px;
+}
+.card-num.visited { background: var(--visited); }
+.card-num.unvisited { background: var(--unvisited); }
+.card-num.wiki { background: var(--wiki); }
+.card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.card-name {
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.card-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+.card-tag.visited { background: var(--visited-bg); color: var(--visited); }
+.card-tag.unvisited { background: var(--unvisited-bg); color: var(--unvisited); }
+.card-tag.wiki { background: var(--wiki-bg); color: var(--wiki); }
+.card-info {
+  font-size: 12px;
+  color: var(--fg-sub);
+  line-height: 1.5;
+}
+.card-dist {
+  display: flex;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--fg-hint);
   font-variant-numeric: tabular-nums;
 }
-.dist-item {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--fg-muted);
-}
-.dist-item svg {
-  flex-shrink: 0;
-  width: 14px;
-  height: 14px;
-}
-.dist-value {
-  font-weight: 700;
-  color: var(--fg);
-}
-.card-meta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 12px;
-  color: var(--fg-muted);
-}
-.card-meta a {
-  color: var(--accent);
-  text-decoration: none;
-  font-weight: 500;
-}
+.card-dist strong { color: var(--fg); font-weight: 600; }
 .card-memo {
-  font-size: 13px;
-  color: var(--accent);
-  font-style: italic;
-  padding: 6px 10px;
-  background: var(--accent-soft);
-  border-radius: 8px;
-}
-
-/* Empty state */
-.empty-state {
-  text-align: center;
-  padding: 48px 16px;
-  color: var(--fg-muted);
-  font-size: 14px;
-}
-
-/* Section divider */
-.section-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--fg-muted);
-  padding: 20px 0 4px;
-}
-
-/* Footer */
-.footer {
-  text-align: center;
-  padding: 24px 0 48px;
   font-size: 12px;
-  color: var(--fg-muted);
-  line-height: 1.6;
+  color: var(--accent);
+  margin-top: 2px;
+}
+.card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+.card-actions a {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fg-sub);
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--bg-sheet);
+  transition: color 0.15s;
+}
+.card-actions a:active { color: var(--accent); }
+
+.empty-msg {
+  text-align: center;
+  padding: 32px;
+  color: var(--fg-hint);
+  font-size: 13px;
 }
 </style>
+</head>
+<body>
 
-<div class="hero">
-  <div class="hero-label">Wedding Restaurant Guide</div>
-  <h1>광주 맛집 가이드</h1>
-  <p class="hero-sub">타지에서 오시는 분들을 위한<br>신랑신부 추천 식당 안내</p>
-  <a class="hero-venue" href="https://place.map.kakao.com/19883134" target="_blank" rel="noopener">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-    라붐웨딩홀 · 서구 상무누리로 59
-  </a>
-</div>
+<div id="map"></div>
 
-<div class="controls">
-  <div class="filter-row" id="categoryFilter">
+<div class="top-bar">
+  <div class="top-title">
+    <h1>광주 맛집 가이드</h1>
+    <a class="venue-link" href="https://place.map.kakao.com/19883134" target="_blank" rel="noopener">라붐웨딩홀 →</a>
+  </div>
+  <div class="chips-wrap" id="catChips">
     <button class="chip active" data-cat="all">전체</button>
     <button class="chip" data-cat="visited">가본집</button>
     <button class="chip" data-cat="unvisited">안가본집</button>
     <button class="chip" data-cat="wiki">맛집위키</button>
   </div>
-  <div class="filter-row" id="sortFilter">
-    <button class="chip active" data-sort="venue">식장 가까운순</button>
-    <button class="chip" data-sort="station">기차역 가까운순</button>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="sheet-handle" id="sheetHandle"></div>
+  <div class="sheet-header">
+    <h2>추천 식당</h2>
+    <span class="sheet-count" id="sheetCount"></span>
   </div>
+  <div class="sheet-sort" id="sortBtns">
+    <button class="sort-btn active" data-sort="venue">식장 가까운순</button>
+    <button class="sort-btn" data-sort="station">역 가까운순</button>
+  </div>
+  <div class="card-list" id="cardList"></div>
 </div>
 
-<div class="place-list" id="placeList"></div>
-
-<div class="footer">
-  맛집위키는 준비중입니다<br>
-  좋은 곳을 알고 계시다면 알려주세요!
-</div>
-
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=eab818b0a851df4bd462154964520b38&autoload=false"></script>
 <script>
-const PLACES = {
-  visited: [
-    {name:"짝태와통골뱅이",address:"북구 저불로69번길 7-6",category:"호프·요리주점",phone:"",venue:6219,station:10531,url:"http://place.map.kakao.com/881016761",memo:"소주 좋아하는 사람들 추천"},
-    {name:"이가네한우방",address:"동구 의재로26번길 6",category:"한우",phone:"062-222-4614",venue:8570,station:12689,url:"http://place.map.kakao.com/8547121",memo:""},
-    {name:"금호식당",address:"광산구 어등대로665번길 3",category:"삼겹살",phone:"062-944-1791",venue:4300,station:808,url:"http://place.map.kakao.com/1664448308",memo:""},
-    {name:"큰남자돼지구이",address:"남구 군분로52번길 4",category:"돼지구이",phone:"062-373-5968",venue:5191,station:9359,url:"http://place.map.kakao.com/24925046",memo:""},
-    {name:"완도회포차",address:"남구 군분로 101",category:"회",phone:"062-364-3645",venue:4809,station:9057,url:"http://place.map.kakao.com/21315312",memo:""},
-    {name:"어등돌솥뼈해장국 우산점",address:"광산구 무진대로212번길 13-32",category:"해장국",phone:"062-431-5600",venue:3267,station:2888,url:"http://place.map.kakao.com/663292663",memo:""},
-    {name:"워크플로우",address:"서구 상무화원로 19-1",category:"카페",phone:"",venue:561,station:4796,url:"http://place.map.kakao.com/702470857",memo:""},
-    {name:"서울곱창",address:"광산구 송정로15번길 71",category:"곱창·막창",phone:"062-944-1135",venue:3924,station:533,url:"http://place.map.kakao.com/7943585",memo:""},
-    {name:"영명국밥",address:"광산구 송정로8번길 5",category:"국밥",phone:"062-942-2727",venue:4363,station:159,url:"http://place.map.kakao.com/16921162",memo:""},
-    {name:"광산나주곰탕",address:"광산구 상무대로 232",category:"곰탕",phone:"062-941-4080",venue:4200,station:295,url:"http://place.map.kakao.com/8825003",memo:""}
-  ],
-  unvisited: [
-    {name:"대광식당",address:"서구 상무대로695번길 15",category:"한식",phone:"062-226-3939",venue:502,station:4451,url:"http://place.map.kakao.com/7815872",memo:""},
-    {name:"무등산생고기",address:"서구 상무화원로18번길 2",category:"생고기",phone:"062-376-9916",venue:572,station:4758,url:"http://place.map.kakao.com/23480364",memo:""},
-    {name:"원두막",address:"서구 상무중앙로 6-28",category:"한식",phone:"062-571-3385",venue:1101,station:5511,url:"http://place.map.kakao.com/12159218",memo:""},
-    {name:"시민공원계절맛집",address:"서구 상무공원로 112",category:"한식",phone:"",venue:778,station:5100,url:"http://place.map.kakao.com/1388248577",memo:""},
-    {name:"버들동",address:"광산구 선운로2번길 59-5",category:"일본식주점",phone:"010-8374-4877",venue:5669,station:1688,url:"http://place.map.kakao.com/1201064468",memo:""}
-  ],
-  wiki: []
-};
+const DATA = [
+  {id:1,name:"짝태와통골뱅이",addr:"북구 저불로69번길 7-6",cat:"호프·요리주점",phone:"",venue:6219,station:10531,url:"http://place.map.kakao.com/881016761",memo:"소주 좋아하는 사람들 추천",lat:35.18035326141826,lng:126.89421482582229,tag:"visited"},
+  {id:2,name:"이가네한우방",addr:"동구 의재로26번길 6",cat:"한우",phone:"062-222-4614",venue:8570,station:12689,url:"http://place.map.kakao.com/8547121",memo:"",lat:35.1324306003391,lng:126.930200347732,tag:"visited"},
+  {id:3,name:"금호식당",addr:"광산구 어등대로665번길 3",cat:"삼겹살",phone:"062-944-1791",venue:4300,station:808,url:"http://place.map.kakao.com/1664448308",memo:"",lat:35.1449290499367,lng:126.790911555687,tag:"visited"},
+  {id:4,name:"큰남자돼지구이",addr:"남구 군분로52번길 4",cat:"돼지구이",phone:"062-373-5968",venue:5191,station:9359,url:"http://place.map.kakao.com/24925046",memo:"",lat:35.1382593581517,lng:126.893726153916,tag:"visited"},
+  {id:5,name:"완도회포차",addr:"남구 군분로 101",cat:"회",phone:"062-364-3645",venue:4809,station:9057,url:"http://place.map.kakao.com/21315312",memo:"",lat:35.1418256810844,lng:126.890280297288,tag:"visited"},
+  {id:6,name:"어등돌솥뼈해장국 우산점",addr:"광산구 무진대로212번길 13-32",cat:"해장국",phone:"062-431-5600",venue:3267,station:2888,url:"http://place.map.kakao.com/663292663",memo:"",lat:35.1607485600197,lng:126.80537670759,tag:"visited"},
+  {id:7,name:"워크플로우",addr:"서구 상무화원로 19-1",cat:"카페",phone:"",venue:561,station:4796,url:"http://place.map.kakao.com/702470857",memo:"",lat:35.1452101997255,lng:126.842738639614,tag:"visited"},
+  {id:8,name:"서울곱창",addr:"광산구 송정로15번길 71",cat:"곱창·막창",phone:"062-944-1135",venue:3924,station:533,url:"http://place.map.kakao.com/7943585",memo:"",lat:35.1387660650508,lng:126.796510303651,tag:"visited"},
+  {id:9,name:"영명국밥",addr:"광산구 송정로8번길 5",cat:"국밥",phone:"062-942-2727",venue:4363,station:159,url:"http://place.map.kakao.com/16921162",memo:"",lat:35.1367973756266,lng:126.792192001765,tag:"visited"},
+  {id:10,name:"광산나주곰탕",addr:"광산구 상무대로 232",cat:"곰탕",phone:"062-941-4080",venue:4200,station:295,url:"http://place.map.kakao.com/8825003",memo:"",lat:35.1395210882061,lng:126.793128754279,tag:"visited"},
+  {id:11,name:"대광식당",addr:"서구 상무대로695번길 15",cat:"한식",phone:"062-226-3939",venue:502,station:4451,url:"http://place.map.kakao.com/7815872",memo:"",lat:35.14403640595194,lng:126.83913607916692,tag:"unvisited"},
+  {id:12,name:"무등산생고기",addr:"서구 상무화원로18번길 2",cat:"생고기",phone:"062-376-9916",venue:572,station:4758,url:"http://place.map.kakao.com/23480364",memo:"",lat:35.14477441157133,lng:126.84240697565639,tag:"unvisited"},
+  {id:13,name:"원두막",addr:"서구 상무중앙로 6-28",cat:"한식",phone:"062-571-3385",venue:1101,station:5511,url:"http://place.map.kakao.com/12159218",memo:"",lat:35.14789026969,lng:126.850106974933,tag:"unvisited"},
+  {id:14,name:"시민공원계절맛집",addr:"서구 상무공원로 112",cat:"한식",phone:"",venue:778,station:5100,url:"http://place.map.kakao.com/1388248577",memo:"",lat:35.154011700003,lng:126.843217771341,tag:"unvisited"},
+  {id:15,name:"버들동",addr:"광산구 선운로2번길 59-5",cat:"일본식주점",phone:"010-8374-4877",venue:5669,station:1688,url:"http://place.map.kakao.com/1201064468",memo:"",lat:35.14650357755727,lng:126.77570759289175,tag:"unvisited"}
+];
+
+const VENUE = { lat: 35.1484587862296, lng: 126.838012401668 };
+const STATION = { lat: 35.13766750683345, lng: 126.79080503506053 };
+
+const COLORS = { visited: '#1B7A44', unvisited: '#C68A00', wiki: '#3F51B5' };
+const TAG_LABEL = { visited: '가본집', unvisited: '안가본집', wiki: '맛집위키' };
+
+let map, markers = [], currentCat = 'all', currentSort = 'venue', highlightId = null;
 
 function formatDist(m) {
-  return m >= 1000 ? (m / 1000).toFixed(1) + 'km' : m + 'm';
+  return m >= 1000 ? (m/1000).toFixed(1) + 'km' : m + 'm';
 }
 
-function getShortCategory(cat) {
-  return cat;
+function createMarkerImage(color, label) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42">
+    <path d="M16 0C7.16 0 0 7.16 0 16c0 12 16 26 16 26s16-14 16-26C32 7.16 24.84 0 16 0z" fill="${color}"/>
+    <circle cx="16" cy="15" r="8" fill="white" fill-opacity="0.9"/>
+    <text x="16" y="19" text-anchor="middle" font-size="10" font-weight="bold" fill="${color}" font-family="sans-serif">${label}</text>
+  </svg>`;
+  const encoded = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  return new kakao.maps.MarkerImage(
+    encoded,
+    new kakao.maps.Size(32, 42),
+    { offset: new kakao.maps.Point(16, 42) }
+  );
 }
 
-const svgVenue = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
-const svgStation = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="14" rx="2"/><path d="M4 11h16"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>';
+function createSpecialMarker(emoji) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44">
+    <circle cx="22" cy="22" r="20" fill="white" stroke="#C0392B" stroke-width="2.5"/>
+    <text x="22" y="28" text-anchor="middle" font-size="20">${emoji}</text>
+  </svg>`;
+  const encoded = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  return new kakao.maps.MarkerImage(
+    encoded,
+    new kakao.maps.Size(44, 44),
+    { offset: new kakao.maps.Point(22, 22) }
+  );
+}
 
-let currentCat = 'all';
-let currentSort = 'venue';
+kakao.maps.load(function() {
+  const container = document.getElementById('map');
+  map = new kakao.maps.Map(container, {
+    center: new kakao.maps.LatLng(VENUE.lat, VENUE.lng),
+    level: 7
+  });
 
-function render() {
-  const list = document.getElementById('placeList');
-  let places = [];
+  // Venue marker
+  new kakao.maps.Marker({
+    map: map,
+    position: new kakao.maps.LatLng(VENUE.lat, VENUE.lng),
+    image: createSpecialMarker('💒'),
+    zIndex: 10
+  });
 
-  if (currentCat === 'all' || currentCat === 'visited') {
-    PLACES.visited.forEach(p => places.push({...p, tag: 'visited'}));
-  }
-  if (currentCat === 'all' || currentCat === 'unvisited') {
-    PLACES.unvisited.forEach(p => places.push({...p, tag: 'unvisited'}));
-  }
-  if (currentCat === 'all' || currentCat === 'wiki') {
-    PLACES.wiki.forEach(p => places.push({...p, tag: 'wiki'}));
-  }
+  // Station marker
+  new kakao.maps.Marker({
+    map: map,
+    position: new kakao.maps.LatLng(STATION.lat, STATION.lng),
+    image: createSpecialMarker('🚄'),
+    zIndex: 10
+  });
 
-  const sortKey = currentSort === 'venue' ? 'venue' : 'station';
-  places.sort((a, b) => a[sortKey] - b[sortKey]);
+  renderAll();
+});
 
-  if (places.length === 0) {
-    list.innerHTML = '<div class="empty-state">해당 카테고리에 등록된 식당이 없습니다.</div>';
+function renderAll() {
+  renderMarkers();
+  renderCards();
+}
+
+function renderMarkers() {
+  markers.forEach(m => m.marker.setMap(null));
+  markers = [];
+
+  const filtered = getFiltered();
+  let idx = 1;
+  filtered.forEach(p => {
+    const color = COLORS[p.tag];
+    const img = createMarkerImage(color, idx);
+    const marker = new kakao.maps.Marker({
+      map: map,
+      position: new kakao.maps.LatLng(p.lat, p.lng),
+      image: img,
+      zIndex: 5
+    });
+
+    const infoContent = `<div style="padding:8px 12px;font-size:13px;font-family:'Noto Sans KR',sans-serif;white-space:nowrap;font-weight:600;border-radius:8px;background:#fff;color:#191919;box-shadow:0 2px 8px rgba(0,0,0,0.15)">${p.name}</div>`;
+    const info = new kakao.maps.InfoWindow({ content: infoContent, removable: false });
+
+    kakao.maps.event.addListener(marker, 'click', function() {
+      selectPlace(p.id);
+    });
+    kakao.maps.event.addListener(marker, 'mouseover', function() {
+      info.open(map, marker);
+    });
+    kakao.maps.event.addListener(marker, 'mouseout', function() {
+      info.close();
+    });
+
+    markers.push({ marker, info, id: p.id });
+    idx++;
+  });
+}
+
+function getFiltered() {
+  let list = DATA.filter(p => currentCat === 'all' || p.tag === currentCat);
+  const key = currentSort === 'venue' ? 'venue' : 'station';
+  list.sort((a, b) => a[key] - b[key]);
+  return list;
+}
+
+function renderCards() {
+  const list = getFiltered();
+  const container = document.getElementById('cardList');
+  document.getElementById('sheetCount').textContent = list.length + '곳';
+
+  if (list.length === 0) {
+    container.innerHTML = '<div class="empty-msg">준비중입니다</div>';
     return;
   }
 
-  const nearLabel = currentSort === 'venue' ? '식장' : '역';
-  const nearThreshold = currentSort === 'venue' ? 1500 : 1500;
-  const nearPlaces = places.filter(p => p[sortKey] <= nearThreshold);
-  const farPlaces = places.filter(p => p[sortKey] > nearThreshold);
-
   let html = '';
+  list.forEach((p, i) => {
+    const hl = p.id === highlightId ? ' highlight' : '';
+    const tagCls = p.tag;
+    const memoHtml = p.memo ? `<div class="card-memo">"${p.memo}"</div>` : '';
+    const phoneHtml = p.phone ? `<a href="tel:${p.phone}">${p.phone}</a>` : '';
 
-  if (nearPlaces.length > 0) {
-    const lbl = currentSort === 'venue' ? '식장 근처' : '역 근처';
-    html += '<div class="section-label">' + lbl + ' · 도보 가능</div>';
-    nearPlaces.forEach(p => { html += cardHTML(p); });
-  }
-  if (farPlaces.length > 0) {
-    if (nearPlaces.length > 0) {
-      html += '<div class="section-label">차량 이동 추천</div>';
-    }
-    farPlaces.forEach(p => { html += cardHTML(p); });
-  }
+    html += `<div class="card${hl}" data-id="${p.id}">
+      <div class="card-num ${tagCls}">${i + 1}</div>
+      <div class="card-body">
+        <div class="card-name">
+          ${p.name}
+          <span class="card-tag ${tagCls}">${TAG_LABEL[p.tag]}</span>
+        </div>
+        <div class="card-info">${p.cat} · ${p.addr}</div>
+        <div class="card-dist">
+          <span>식장 <strong>${formatDist(p.venue)}</strong></span>
+          <span>송정역 <strong>${formatDist(p.station)}</strong></span>
+        </div>
+        ${memoHtml}
+        <div class="card-actions">
+          ${phoneHtml}
+          <a href="${p.url}" target="_blank" rel="noopener">카카오맵에서 보기</a>
+        </div>
+      </div>
+    </div>`;
+  });
+  container.innerHTML = html;
 
-  list.innerHTML = html;
+  container.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('a')) return;
+      selectPlace(parseInt(card.dataset.id));
+    });
+  });
 }
 
-function cardHTML(p) {
-  const tagLabel = p.tag === 'visited' ? '가본집' : p.tag === 'unvisited' ? '안가본집' : '맛집위키';
-  const tagClass = 'tag-' + p.tag;
-
-  let meta = '';
-  if (p.phone) {
-    meta += '<span>' + p.phone + '</span>';
+function selectPlace(id) {
+  highlightId = id;
+  const p = DATA.find(d => d.id === id);
+  if (p) {
+    map.panTo(new kakao.maps.LatLng(p.lat, p.lng));
+    map.setLevel(4);
   }
-  meta += '<a href="' + p.url + '" target="_blank" rel="noopener">카카오맵</a>';
+  renderCards();
 
-  let memoHTML = '';
-  if (p.memo) {
-    memoHTML = '<div class="card-memo">"' + p.memo + '"</div>';
+  const card = document.querySelector(`.card[data-id="${id}"]`);
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  const m = markers.find(m => m.id === id);
+  if (m) {
+    markers.forEach(x => x.info.close());
+    const infoContent = `<div style="padding:8px 12px;font-size:13px;font-family:'Noto Sans KR',sans-serif;white-space:nowrap;font-weight:600;border-radius:8px;background:#fff;color:#191919;box-shadow:0 2px 8px rgba(0,0,0,0.15)">${p.name}</div>`;
+    m.info.setContent(infoContent);
+    m.info.open(map, m.marker);
   }
-
-  return '<div class="place-card">' +
-    '<div class="card-top">' +
-      '<h3>' + p.name + '</h3>' +
-      '<span class="tag ' + tagClass + '">' + tagLabel + '</span>' +
-    '</div>' +
-    '<div class="card-category">' + p.category + ' · ' + p.address + '</div>' +
-    '<div class="card-distances">' +
-      '<div class="dist-item">' + svgVenue + '<span>식장 <span class="dist-value">' + formatDist(p.venue) + '</span></span></div>' +
-      '<div class="dist-item">' + svgStation + '<span>송정역 <span class="dist-value">' + formatDist(p.station) + '</span></span></div>' +
-    '</div>' +
-    memoHTML +
-    '<div class="card-meta">' + meta + '</div>' +
-  '</div>';
 }
 
-document.getElementById('categoryFilter').addEventListener('click', e => {
+// Category chips
+document.getElementById('catChips').addEventListener('click', e => {
   const chip = e.target.closest('.chip');
   if (!chip) return;
   currentCat = chip.dataset.cat;
-  document.querySelectorAll('#categoryFilter .chip').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('#catChips .chip').forEach(c => c.classList.remove('active'));
   chip.classList.add('active');
-  render();
+  highlightId = null;
+
+  const filtered = getFiltered();
+  if (filtered.length > 0) {
+    const bounds = new kakao.maps.LatLngBounds();
+    bounds.extend(new kakao.maps.LatLng(VENUE.lat, VENUE.lng));
+    filtered.forEach(p => bounds.extend(new kakao.maps.LatLng(p.lat, p.lng)));
+    map.setBounds(bounds, 80);
+  }
+  renderAll();
 });
 
-document.getElementById('sortFilter').addEventListener('click', e => {
-  const chip = e.target.closest('.chip');
-  if (!chip) return;
-  currentSort = chip.dataset.sort;
-  document.querySelectorAll('#sortFilter .chip').forEach(c => c.classList.remove('active'));
-  chip.classList.add('active');
-  render();
+// Sort buttons
+document.getElementById('sortBtns').addEventListener('click', e => {
+  const btn = e.target.closest('.sort-btn');
+  if (!btn) return;
+  currentSort = btn.dataset.sort;
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  if (currentSort === 'station') {
+    map.panTo(new kakao.maps.LatLng(STATION.lat, STATION.lng));
+    map.setLevel(5);
+  } else {
+    map.panTo(new kakao.maps.LatLng(VENUE.lat, VENUE.lng));
+    map.setLevel(5);
+  }
+  renderAll();
 });
 
-render();
+// Sheet drag
+let sheetExpanded = false;
+document.getElementById('sheetHandle').addEventListener('click', () => {
+  sheetExpanded = !sheetExpanded;
+  document.getElementById('sheet').classList.toggle('expanded', sheetExpanded);
+});
 </script>
+</body>
+</html>
