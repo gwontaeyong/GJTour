@@ -6,7 +6,7 @@
 <meta property="og:title" content="광주 맛집 가이드">
 <meta property="og:description" content="라붐웨딩홀 결혼식 하객을 위한 맛집 추천 — 식장·역 거리순 정렬, 지도에서 한눈에">
 <meta name="description" content="라붐웨딩홀 결혼식 하객을 위한 광주 맛집 추천 가이드">
-<title>광주 맛집 가이드</title>
+<title>광주 맛집 가이드 — 라붐웨딩홀</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='28' font-size='28'>🍽</text></svg>">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
@@ -26,6 +26,10 @@
   --unvisited-bg: #FFF8E1;
   --wiki: #3F51B5;
   --wiki-bg: #E8EAF6;
+  --walk: #2E7D32;
+  --walk-bg: #E8F5E9;
+  --drive: #5C6BC0;
+  --drive-bg: #E8EAF6;
   --font: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -36,6 +40,8 @@
     --visited: #5ECC80; --visited-bg: #1A2E22;
     --unvisited: #D4B84A; --unvisited-bg: #2A2718;
     --wiki: #7986CB; --wiki-bg: #1E2038;
+    --walk: #66BB6A; --walk-bg: #1A2E1E;
+    --drive: #7986CB; --drive-bg: #1E2038;
     color-scheme: dark;
   }
 }
@@ -46,6 +52,8 @@
   --visited: #5ECC80; --visited-bg: #1A2E22;
   --unvisited: #D4B84A; --unvisited-bg: #2A2718;
   --wiki: #7986CB; --wiki-bg: #1E2038;
+  --walk: #66BB6A; --walk-bg: #1A2E1E;
+  --drive: #7986CB; --drive-bg: #1E2038;
   color-scheme: dark;
 }
 html, body { height: 100%; overflow: hidden; }
@@ -104,6 +112,40 @@ body {
 .chip[data-cat="unvisited"].active { background: var(--unvisited); color: #fff; }
 .chip[data-cat="wiki"].active { background: var(--wiki); color: #fff; }
 
+/* Welcome banner */
+.welcome-banner {
+  pointer-events: auto;
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+  margin-bottom: 8px;
+  position: relative;
+  animation: fadeIn 0.4s ease;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .welcome-banner { animation: none; } }
+.welcome-banner p { font-size: 13px; color: var(--fg-sub); line-height: 1.6; margin: 0; }
+.welcome-banner strong { color: var(--fg); }
+.welcome-close {
+  position: absolute; top: 8px; right: 8px;
+  background: none; border: none; cursor: pointer;
+  font-size: 16px; color: var(--fg-hint); padding: 4px 8px;
+  min-width: 44px; min-height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font);
+}
+.legend-row {
+  display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap;
+}
+.legend-item {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 600;
+}
+.legend-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+}
+
 /* Bottom panel */
 .panel {
   flex-shrink: 0;
@@ -117,15 +159,20 @@ body {
 }
 .panel-handle {
   display: flex; justify-content: center; align-items: center;
-  padding: 14px 0; cursor: pointer; flex-shrink: 0;
+  flex-direction: column; gap: 4px;
+  padding: 14px 0 6px; cursor: pointer; flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
 }
 @media (prefers-reduced-motion: reduce) {
   .panel { transition: none; }
 }
-.panel-handle::after {
+.panel-handle::before {
   content: ''; width: 36px; height: 4px;
   border-radius: 2px; background: var(--border);
+}
+.panel-handle-hint {
+  font-size: 11px; color: var(--fg-hint); font-weight: 500;
+  transition: opacity 0.3s;
 }
 .panel-head {
   display: flex; align-items: center; justify-content: space-between;
@@ -178,7 +225,7 @@ body {
 .card-num.unvisited { background: var(--unvisited); }
 .card-num.wiki { background: var(--wiki); }
 .card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.card-name { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.card-name { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .card-tag {
   font-size: 10px; font-weight: 700; padding: 2px 6px;
   border-radius: 4px; letter-spacing: 0.02em; flex-shrink: 0;
@@ -189,11 +236,17 @@ body {
 .card-info { font-size: 12px; color: var(--fg-sub); line-height: 1.4; }
 .card-dist {
   display: flex; gap: 10px; font-size: 11px; color: var(--fg-hint);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums; align-items: center; flex-wrap: wrap;
 }
 .card-dist strong { color: var(--fg); font-weight: 600; }
+.dist-badge {
+  font-size: 10px; font-weight: 700; padding: 1px 6px;
+  border-radius: 4px; flex-shrink: 0;
+}
+.dist-badge.walk { background: var(--walk-bg); color: var(--walk); }
+.dist-badge.drive { background: var(--drive-bg); color: var(--drive); }
 .card-memo { font-size: 12px; color: var(--accent); margin-top: 1px; }
-.card-actions { display: flex; gap: 6px; margin-top: 3px; }
+.card-actions { display: flex; gap: 6px; margin-top: 3px; flex-wrap: wrap; }
 .card-actions a {
   font-size: 12px; font-weight: 600; color: var(--fg-sub);
   text-decoration: none; padding: 6px 12px; border-radius: 6px;
@@ -201,7 +254,11 @@ body {
   min-height: 32px; display: inline-flex; align-items: center;
 }
 .card-actions a:active { color: var(--accent); }
-.empty-msg { text-align: center; padding: 24px; color: var(--fg-hint); font-size: 13px; }
+.card-actions .navi-btn {
+  background: var(--accent); color: #fff; font-weight: 700;
+}
+.card-actions .navi-btn:active { opacity: 0.8; color: #fff; }
+.empty-msg { text-align: center; padding: 24px; color: var(--fg-hint); font-size: 13px; line-height: 1.6; }
 
 /* Desktop: side-by-side layout */
 @media (min-width: 768px) {
@@ -213,6 +270,7 @@ body {
   }
   .panel-handle { display: none; }
   .panel-toggle { display: none; }
+  .panel-handle-hint { display: none; }
   .card-list { padding-bottom: 20px; }
 }
 </style>
@@ -225,25 +283,38 @@ body {
       <h1>광주 맛집 가이드</h1>
       <a class="venue-link" href="https://place.map.kakao.com/19883134" target="_blank" rel="noopener">라붐웨딩홀 →</a>
     </div>
+    <div class="welcome-banner" id="welcomeBanner">
+      <button class="welcome-close" id="welcomeClose" aria-label="닫기">×</button>
+      <p>
+        <strong>결혼식 오시는 길에 광주 맛집도 함께!</strong><br>
+        지도 위 번호 핀을 누르면 식당 정보를 볼 수 있어요.<br>
+        💒 = 식장 (라붐웨딩홀) · 🚄 = 광주송정역 (KTX)
+      </p>
+      <div class="legend-row">
+        <span class="legend-item"><span class="legend-dot" style="background:#1B7A44"></span> 직접 가본 곳</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#C68A00"></span> 평점 높은 곳</span>
+      </div>
+    </div>
     <div class="chips-wrap" id="catChips">
-      <button class="chip active" data-cat="all">전체</button>
-      <button class="chip" data-cat="visited">가본집</button>
-      <button class="chip" data-cat="unvisited">안가본집</button>
-      <button class="chip" data-cat="wiki">맛집위키</button>
+      <button class="chip active" data-cat="all">전체 15곳</button>
+      <button class="chip" data-cat="visited">직접 가본 곳</button>
+      <button class="chip" data-cat="unvisited">평점 높은 곳</button>
     </div>
   </div>
 </div>
 
 <div class="panel" id="panel">
-  <div class="panel-handle" id="panelHandle" role="slider" aria-label="패널 크기 조절" aria-valuetext="미리보기"></div>
+  <div class="panel-handle" id="panelHandle" role="slider" aria-label="패널 크기 조절" aria-valuetext="미리보기">
+    <span class="panel-handle-hint" id="handleHint">위로 올려서 목록 보기</span>
+  </div>
   <button class="panel-toggle" id="panelToggle" aria-label="패널 접기">▼</button>
   <div class="panel-head">
     <h2>추천 식당</h2>
     <span class="panel-count" id="panelCount"></span>
   </div>
   <div class="panel-sort" id="sortBtns">
-    <button class="sort-btn active" data-sort="venue">식장 가까운순</button>
-    <button class="sort-btn" data-sort="station">역 가까운순</button>
+    <button class="sort-btn active" data-sort="venue">식장에서 가까운순</button>
+    <button class="sort-btn" data-sort="station">송정역에서 가까운순</button>
   </div>
   <div class="card-list" id="cardList"></div>
 </div>
@@ -252,31 +323,36 @@ body {
 <script>
 const DATA = [
   {id:1,name:"짝태와통골뱅이",addr:"북구 저불로69번길 7-6",cat:"호프·요리주점",phone:"",venue:6219,station:10531,url:"https://place.map.kakao.com/881016761",memo:"소주 좋아하는 사람들 추천",lat:35.18035326141826,lng:126.89421482582229,tag:"visited"},
-  {id:2,name:"이가네한우방",addr:"동구 의재로26번길 6",cat:"한우",phone:"062-222-4614",venue:8570,station:12689,url:"https://place.map.kakao.com/8547121",memo:"",lat:35.1324306003391,lng:126.930200347732,tag:"visited"},
-  {id:3,name:"금호식당",addr:"광산구 어등대로665번길 3",cat:"삼겹살",phone:"062-944-1791",venue:4300,station:808,url:"https://place.map.kakao.com/1664448308",memo:"",lat:35.1449290499367,lng:126.790911555687,tag:"visited"},
-  {id:4,name:"큰남자돼지구이",addr:"남구 군분로52번길 4",cat:"돼지구이",phone:"062-373-5968",venue:5191,station:9359,url:"https://place.map.kakao.com/24925046",memo:"",lat:35.1382593581517,lng:126.893726153916,tag:"visited"},
-  {id:5,name:"완도회포차",addr:"남구 군분로 101",cat:"회",phone:"062-364-3645",venue:4809,station:9057,url:"https://place.map.kakao.com/21315312",memo:"",lat:35.1418256810844,lng:126.890280297288,tag:"visited"},
-  {id:6,name:"어등돌솥뼈해장국 우산점",addr:"광산구 무진대로212번길 13-32",cat:"해장국",phone:"062-431-5600",venue:3267,station:2888,url:"https://place.map.kakao.com/663292663",memo:"",lat:35.1607485600197,lng:126.80537670759,tag:"visited"},
-  {id:7,name:"워크플로우",addr:"서구 상무화원로 19-1",cat:"카페",phone:"",venue:561,station:4796,url:"https://place.map.kakao.com/702470857",memo:"",lat:35.1452101997255,lng:126.842738639614,tag:"visited"},
-  {id:8,name:"서울곱창",addr:"광산구 송정로15번길 71",cat:"곱창·막창",phone:"062-944-1135",venue:3924,station:533,url:"https://place.map.kakao.com/7943585",memo:"",lat:35.1387660650508,lng:126.796510303651,tag:"visited"},
-  {id:9,name:"영명국밥",addr:"광산구 송정로8번길 5",cat:"국밥",phone:"062-942-2727",venue:4363,station:159,url:"https://place.map.kakao.com/16921162",memo:"",lat:35.1367973756266,lng:126.792192001765,tag:"visited"},
-  {id:10,name:"광산나주곰탕",addr:"광산구 상무대로 232",cat:"곰탕",phone:"062-941-4080",venue:4200,station:295,url:"https://place.map.kakao.com/8825003",memo:"",lat:35.1395210882061,lng:126.793128754279,tag:"visited"},
-  {id:11,name:"대광식당",addr:"서구 상무대로695번길 15",cat:"한식",phone:"062-226-3939",venue:502,station:4451,url:"https://place.map.kakao.com/7815872",memo:"",lat:35.14403640595194,lng:126.83913607916692,tag:"unvisited"},
-  {id:12,name:"무등산생고기",addr:"서구 상무화원로18번길 2",cat:"생고기",phone:"062-376-9916",venue:572,station:4758,url:"https://place.map.kakao.com/23480364",memo:"",lat:35.14477441157133,lng:126.84240697565639,tag:"unvisited"},
-  {id:13,name:"원두막",addr:"서구 상무중앙로 6-28",cat:"한식",phone:"062-571-3385",venue:1101,station:5511,url:"https://place.map.kakao.com/12159218",memo:"",lat:35.14789026969,lng:126.850106974933,tag:"unvisited"},
-  {id:14,name:"시민공원계절맛집",addr:"서구 상무공원로 112",cat:"한식",phone:"",venue:778,station:5100,url:"https://place.map.kakao.com/1388248577",memo:"",lat:35.154011700003,lng:126.843217771341,tag:"unvisited"},
-  {id:15,name:"버들동",addr:"광산구 선운로2번길 59-5",cat:"일본식주점",phone:"",venue:5669,station:1688,url:"https://place.map.kakao.com/1201064468",memo:"",lat:35.14650357755727,lng:126.77570759289175,tag:"unvisited"}
+  {id:2,name:"이가네한우방",addr:"동구 의재로26번길 6",cat:"한우",phone:"062-222-4614",venue:8570,station:12689,url:"https://place.map.kakao.com/8547121",memo:"광주 한우 맛집, 특별한 날 추천",lat:35.1324306003391,lng:126.930200347732,tag:"visited"},
+  {id:3,name:"금호식당",addr:"광산구 어등대로665번길 3",cat:"삼겹살",phone:"062-944-1791",venue:4300,station:808,url:"https://place.map.kakao.com/1664448308",memo:"송정역 근처, 삼겹살 맛집",lat:35.1449290499367,lng:126.790911555687,tag:"visited"},
+  {id:4,name:"큰남자돼지구이",addr:"남구 군분로52번길 4",cat:"돼지구이",phone:"062-373-5968",venue:5191,station:9359,url:"https://place.map.kakao.com/24925046",memo:"고기 양이 푸짐한 돼지구이",lat:35.1382593581517,lng:126.893726153916,tag:"visited"},
+  {id:5,name:"완도회포차",addr:"남구 군분로 101",cat:"회",phone:"062-364-3645",venue:4809,station:9057,url:"https://place.map.kakao.com/21315312",memo:"신선한 회, 술자리에 좋아요",lat:35.1418256810844,lng:126.890280297288,tag:"visited"},
+  {id:6,name:"어등돌솥뼈해장국 우산점",addr:"광산구 무진대로212번길 13-32",cat:"해장국",phone:"062-431-5600",venue:3267,station:2888,url:"https://place.map.kakao.com/663292663",memo:"해장이 필요할 때! 24시간",lat:35.1607485600197,lng:126.80537670759,tag:"visited"},
+  {id:7,name:"워크플로우",addr:"서구 상무화원로 19-1",cat:"카페",phone:"",venue:561,station:4796,url:"https://place.map.kakao.com/702470857",memo:"식장 바로 옆, 커피 한잔하기 좋은 곳",lat:35.1452101997255,lng:126.842738639614,tag:"visited"},
+  {id:8,name:"서울곱창",addr:"광산구 송정로15번길 71",cat:"곱창·막창",phone:"062-944-1135",venue:3924,station:533,url:"https://place.map.kakao.com/7943585",memo:"송정역 도보 5분, 곱창 맛집",lat:35.1387660650508,lng:126.796510303651,tag:"visited"},
+  {id:9,name:"영명국밥",addr:"광산구 송정로8번길 5",cat:"국밥",phone:"062-942-2727",venue:4363,station:159,url:"https://place.map.kakao.com/16921162",memo:"송정역 바로 앞! KTX 타기 전 한 그릇",lat:35.1367973756266,lng:126.792192001765,tag:"visited"},
+  {id:10,name:"광산나주곰탕",addr:"광산구 상무대로 232",cat:"곰탕",phone:"062-941-4080",venue:4200,station:295,url:"https://place.map.kakao.com/8825003",memo:"송정역 근처, 나주곰탕 전문",lat:35.1395210882061,lng:126.793128754279,tag:"visited"},
+  {id:11,name:"대광식당",addr:"서구 상무대로695번길 15",cat:"한식",phone:"062-226-3939",venue:502,station:4451,url:"https://place.map.kakao.com/7815872",memo:"식장에서 도보 7분, 한식 백반",lat:35.14403640595194,lng:126.83913607916692,tag:"unvisited"},
+  {id:12,name:"무등산생고기",addr:"서구 상무화원로18번길 2",cat:"생고기",phone:"062-376-9916",venue:572,station:4758,url:"https://place.map.kakao.com/23480364",memo:"식장 근처, 고기 먹고 싶을 때",lat:35.14477441157133,lng:126.84240697565639,tag:"unvisited"},
+  {id:13,name:"원두막",addr:"서구 상무중앙로 6-28",cat:"한식",phone:"062-571-3385",venue:1101,station:5511,url:"https://place.map.kakao.com/12159218",memo:"한식 정식, 가정식 느낌",lat:35.14789026969,lng:126.850106974933,tag:"unvisited"},
+  {id:14,name:"시민공원계절맛집",addr:"서구 상무공원로 112",cat:"한식",phone:"",venue:778,station:5100,url:"https://place.map.kakao.com/1388248577",memo:"시민공원 옆, 제철 메뉴 추천",lat:35.154011700003,lng:126.843217771341,tag:"unvisited"},
+  {id:15,name:"버들동",addr:"광산구 선운로2번길 59-5",cat:"일본식주점",phone:"",venue:5669,station:1688,url:"https://place.map.kakao.com/1201064468",memo:"분위기 좋은 일본식 술집",lat:35.14650357755727,lng:126.77570759289175,tag:"unvisited"}
 ];
 
 const VENUE = {lat:35.1484587862296,lng:126.838012401668};
 const STATION = {lat:35.13766750683345,lng:126.79080503506053};
 const COLORS = {visited:'#1B7A44',unvisited:'#C68A00',wiki:'#3F51B5'};
-const TAG_LABEL = {visited:'가본집',unvisited:'안가본집',wiki:'맛집위키'};
+const TAG_LABEL = {visited:'직접 가본 곳',unvisited:'평점 높은 곳',wiki:'맛집위키'};
 
 let map, markers=[], currentCat='all', currentSort='venue', highlightId=null;
-let panelState = 'peek'; // peek, open, closed
+let panelState = 'peek';
 
 function formatDist(m){return m>=1000?(m/1000).toFixed(1)+'km':m+'m'}
+
+function distBadge(m) {
+  if (m <= 1500) return '<span class="dist-badge walk">도보 가능</span>';
+  return '<span class="dist-badge drive">차량 이동</span>';
+}
 
 function createMarkerSvg(color, label) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="40" viewBox="0 0 30 40"><path d="M15 0C6.7 0 0 6.7 0 15c0 11.2 15 25 15 25s15-13.8 15-25C30 6.7 23.3 0 15 0z" fill="${color}"/><circle cx="15" cy="14" r="7.5" fill="white" opacity=".9"/><text x="15" y="17.5" text-anchor="middle" font-size="10" font-weight="bold" fill="${color}" font-family="sans-serif">${label}</text></svg>`;
@@ -288,10 +364,22 @@ function markerImage(svg, w, h, ox, oy) {
   return new kakao.maps.MarkerImage('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg), new kakao.maps.Size(w,h), {offset:new kakao.maps.Point(ox,oy)});
 }
 
+// Welcome banner
+const banner = document.getElementById('welcomeBanner');
+const bannerKey = 'gjtour_welcome_dismissed';
+try {
+  if (localStorage.getItem(bannerKey)) banner.style.display = 'none';
+} catch(e) {}
+document.getElementById('welcomeClose').addEventListener('click', () => {
+  banner.style.display = 'none';
+  try { localStorage.setItem(bannerKey, '1'); } catch(e) {}
+});
+
 // Panel height management
-const PEEK_H = 180;
+const PEEK_H = 200;
 const panel = document.getElementById('panel');
 const toggle = document.getElementById('panelToggle');
+const handleHint = document.getElementById('handleHint');
 
 function isMobile() { return window.innerWidth < 768; }
 
@@ -301,12 +389,15 @@ function setPanelState(state) {
   if (state === 'closed') {
     panel.style.height = '44px';
     toggle.textContent = '▲';
+    handleHint.style.opacity = '0';
   } else if (state === 'peek') {
     panel.style.height = PEEK_H + 'px';
     toggle.textContent = '▲';
+    handleHint.style.opacity = '1';
   } else {
     panel.style.height = '65vh';
     toggle.textContent = '▼';
+    handleHint.style.opacity = '0';
   }
   setTimeout(() => { if(map) map.relayout(); }, 360);
 }
@@ -392,24 +483,34 @@ function renderMarkers() {
   });
 }
 
+function naviUrl(p) {
+  return `https://map.kakao.com/link/to/${encodeURIComponent(p.name)},${p.lat},${p.lng}`;
+}
+
 function renderCards() {
   const list = getFiltered();
   document.getElementById('panelCount').textContent = list.length + '곳';
   const container = document.getElementById('cardList');
-  if (!list.length) { container.innerHTML = '<div class="empty-msg">준비중입니다</div>'; return; }
+  if (!list.length) {
+    container.innerHTML = '<div class="empty-msg">해당 카테고리에 등록된 식당이 없습니다.</div>';
+    return;
+  }
+
+  const refDist = currentSort === 'station' ? 'station' : 'venue';
 
   container.innerHTML = list.map((p, i) => {
     const hl = p.id === highlightId ? ' highlight' : '';
     const memo = p.memo ? `<div class="card-memo">"${p.memo}"</div>` : '';
     const phone = p.phone ? `<a href="tel:${p.phone}">${p.phone}</a>` : '';
+    const badge = distBadge(p[refDist]);
     return `<div class="card${hl}" data-id="${p.id}">
       <div class="card-num ${p.tag}">${i+1}</div>
       <div class="card-body">
         <div class="card-name">${p.name}<span class="card-tag ${p.tag}">${TAG_LABEL[p.tag]}</span></div>
         <div class="card-info">${p.cat} · ${p.addr}</div>
-        <div class="card-dist"><span>식장 <strong>${formatDist(p.venue)}</strong></span><span>송정역 <strong>${formatDist(p.station)}</strong></span></div>
+        <div class="card-dist"><span>식장 <strong>${formatDist(p.venue)}</strong></span><span>송정역 <strong>${formatDist(p.station)}</strong></span>${badge}</div>
         ${memo}
-        <div class="card-actions">${phone}<a href="${p.url}" target="_blank" rel="noopener">카카오맵에서 보기</a></div>
+        <div class="card-actions"><a class="navi-btn" href="${naviUrl(p)}" target="_blank" rel="noopener">길찾기</a>${phone}<a href="${p.url}" target="_blank" rel="noopener">상세보기</a></div>
       </div>
     </div>`;
   }).join('');
