@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta property="og:title" content="광주 맛집 가이드">
+<meta property="og:description" content="라붐웨딩홀 결혼식 하객을 위한 맛집 추천 — 식장·역 거리순 정렬, 지도에서 한눈에">
+<meta name="description" content="라붐웨딩홀 결혼식 하객을 위한 광주 맛집 추천 가이드">
 <title>광주 맛집 가이드</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='28' font-size='28'>🍽</text></svg>">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
@@ -14,7 +17,7 @@
   --bg-card: #FFFFFF;
   --fg: #191919;
   --fg-sub: #666660;
-  --fg-hint: #9E9E96;
+  --fg-hint: #767670;
   --accent: #C0392B;
   --border: #E6E4DF;
   --visited: #1B7A44;
@@ -28,7 +31,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #111110; --bg-sheet: #1A1A18; --bg-card: #232320;
-    --fg: #EAEAE5; --fg-sub: #9A9A92; --fg-hint: #6A6A63;
+    --fg: #EAEAE5; --fg-sub: #9A9A92; --fg-hint: #8A8A83;
     --accent: #E5574B; --border: #333330;
     --visited: #5ECC80; --visited-bg: #1A2E22;
     --unvisited: #D4B84A; --unvisited-bg: #2A2718;
@@ -38,7 +41,7 @@
 }
 :root[data-theme="dark"] {
   --bg: #111110; --bg-sheet: #1A1A18; --bg-card: #232320;
-  --fg: #EAEAE5; --fg-sub: #9A9A92; --fg-hint: #6A6A63;
+  --fg: #EAEAE5; --fg-sub: #9A9A92; --fg-hint: #8A8A83;
   --accent: #E5574B; --border: #333330;
   --visited: #5ECC80; --visited-bg: #1A2E22;
   --unvisited: #D4B84A; --unvisited-bg: #2A2718;
@@ -114,8 +117,11 @@ body {
 }
 .panel-handle {
   display: flex; justify-content: center; align-items: center;
-  padding: 8px 0; cursor: pointer; flex-shrink: 0;
+  padding: 14px 0; cursor: pointer; flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel { transition: none; }
 }
 .panel-handle::after {
   content: ''; width: 36px; height: 4px;
@@ -137,10 +143,12 @@ body {
 }
 .sort-btn.active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .panel-toggle {
-  position: absolute; top: 6px; right: 16px;
+  position: absolute; top: 4px; right: 12px;
   background: none; border: none; cursor: pointer;
-  font-size: 18px; color: var(--fg-sub); padding: 4px;
+  font-size: 18px; color: var(--fg-sub); padding: 8px;
   font-family: var(--font); line-height: 1;
+  min-width: 44px; min-height: 44px;
+  display: flex; align-items: center; justify-content: center;
 }
 .card-list {
   overflow-y: auto; overscroll-behavior: contain;
@@ -187,9 +195,10 @@ body {
 .card-memo { font-size: 12px; color: var(--accent); margin-top: 1px; }
 .card-actions { display: flex; gap: 6px; margin-top: 3px; }
 .card-actions a {
-  font-size: 11px; font-weight: 600; color: var(--fg-sub);
-  text-decoration: none; padding: 3px 8px; border-radius: 6px;
+  font-size: 12px; font-weight: 600; color: var(--fg-sub);
+  text-decoration: none; padding: 6px 12px; border-radius: 6px;
   background: var(--bg-sheet); transition: color 0.15s;
+  min-height: 32px; display: inline-flex; align-items: center;
 }
 .card-actions a:active { color: var(--accent); }
 .empty-msg { text-align: center; padding: 24px; color: var(--fg-hint); font-size: 13px; }
@@ -226,8 +235,8 @@ body {
 </div>
 
 <div class="panel" id="panel">
-  <div class="panel-handle" id="panelHandle"></div>
-  <button class="panel-toggle" id="panelToggle">▼</button>
+  <div class="panel-handle" id="panelHandle" role="slider" aria-label="패널 크기 조절" aria-valuetext="미리보기"></div>
+  <button class="panel-toggle" id="panelToggle" aria-label="패널 접기">▼</button>
   <div class="panel-head">
     <h2>추천 식당</h2>
     <span class="panel-count" id="panelCount"></span>
@@ -242,21 +251,21 @@ body {
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=eab818b0a851df4bd462154964520b38&autoload=false"></script>
 <script>
 const DATA = [
-  {id:1,name:"짝태와통골뱅이",addr:"북구 저불로69번길 7-6",cat:"호프·요리주점",phone:"",venue:6219,station:10531,url:"http://place.map.kakao.com/881016761",memo:"소주 좋아하는 사람들 추천",lat:35.18035326141826,lng:126.89421482582229,tag:"visited"},
-  {id:2,name:"이가네한우방",addr:"동구 의재로26번길 6",cat:"한우",phone:"062-222-4614",venue:8570,station:12689,url:"http://place.map.kakao.com/8547121",memo:"",lat:35.1324306003391,lng:126.930200347732,tag:"visited"},
-  {id:3,name:"금호식당",addr:"광산구 어등대로665번길 3",cat:"삼겹살",phone:"062-944-1791",venue:4300,station:808,url:"http://place.map.kakao.com/1664448308",memo:"",lat:35.1449290499367,lng:126.790911555687,tag:"visited"},
-  {id:4,name:"큰남자돼지구이",addr:"남구 군분로52번길 4",cat:"돼지구이",phone:"062-373-5968",venue:5191,station:9359,url:"http://place.map.kakao.com/24925046",memo:"",lat:35.1382593581517,lng:126.893726153916,tag:"visited"},
-  {id:5,name:"완도회포차",addr:"남구 군분로 101",cat:"회",phone:"062-364-3645",venue:4809,station:9057,url:"http://place.map.kakao.com/21315312",memo:"",lat:35.1418256810844,lng:126.890280297288,tag:"visited"},
-  {id:6,name:"어등돌솥뼈해장국 우산점",addr:"광산구 무진대로212번길 13-32",cat:"해장국",phone:"062-431-5600",venue:3267,station:2888,url:"http://place.map.kakao.com/663292663",memo:"",lat:35.1607485600197,lng:126.80537670759,tag:"visited"},
-  {id:7,name:"워크플로우",addr:"서구 상무화원로 19-1",cat:"카페",phone:"",venue:561,station:4796,url:"http://place.map.kakao.com/702470857",memo:"",lat:35.1452101997255,lng:126.842738639614,tag:"visited"},
-  {id:8,name:"서울곱창",addr:"광산구 송정로15번길 71",cat:"곱창·막창",phone:"062-944-1135",venue:3924,station:533,url:"http://place.map.kakao.com/7943585",memo:"",lat:35.1387660650508,lng:126.796510303651,tag:"visited"},
-  {id:9,name:"영명국밥",addr:"광산구 송정로8번길 5",cat:"국밥",phone:"062-942-2727",venue:4363,station:159,url:"http://place.map.kakao.com/16921162",memo:"",lat:35.1367973756266,lng:126.792192001765,tag:"visited"},
-  {id:10,name:"광산나주곰탕",addr:"광산구 상무대로 232",cat:"곰탕",phone:"062-941-4080",venue:4200,station:295,url:"http://place.map.kakao.com/8825003",memo:"",lat:35.1395210882061,lng:126.793128754279,tag:"visited"},
-  {id:11,name:"대광식당",addr:"서구 상무대로695번길 15",cat:"한식",phone:"062-226-3939",venue:502,station:4451,url:"http://place.map.kakao.com/7815872",memo:"",lat:35.14403640595194,lng:126.83913607916692,tag:"unvisited"},
-  {id:12,name:"무등산생고기",addr:"서구 상무화원로18번길 2",cat:"생고기",phone:"062-376-9916",venue:572,station:4758,url:"http://place.map.kakao.com/23480364",memo:"",lat:35.14477441157133,lng:126.84240697565639,tag:"unvisited"},
-  {id:13,name:"원두막",addr:"서구 상무중앙로 6-28",cat:"한식",phone:"062-571-3385",venue:1101,station:5511,url:"http://place.map.kakao.com/12159218",memo:"",lat:35.14789026969,lng:126.850106974933,tag:"unvisited"},
-  {id:14,name:"시민공원계절맛집",addr:"서구 상무공원로 112",cat:"한식",phone:"",venue:778,station:5100,url:"http://place.map.kakao.com/1388248577",memo:"",lat:35.154011700003,lng:126.843217771341,tag:"unvisited"},
-  {id:15,name:"버들동",addr:"광산구 선운로2번길 59-5",cat:"일본식주점",phone:"010-8374-4877",venue:5669,station:1688,url:"http://place.map.kakao.com/1201064468",memo:"",lat:35.14650357755727,lng:126.77570759289175,tag:"unvisited"}
+  {id:1,name:"짝태와통골뱅이",addr:"북구 저불로69번길 7-6",cat:"호프·요리주점",phone:"",venue:6219,station:10531,url:"https://place.map.kakao.com/881016761",memo:"소주 좋아하는 사람들 추천",lat:35.18035326141826,lng:126.89421482582229,tag:"visited"},
+  {id:2,name:"이가네한우방",addr:"동구 의재로26번길 6",cat:"한우",phone:"062-222-4614",venue:8570,station:12689,url:"https://place.map.kakao.com/8547121",memo:"",lat:35.1324306003391,lng:126.930200347732,tag:"visited"},
+  {id:3,name:"금호식당",addr:"광산구 어등대로665번길 3",cat:"삼겹살",phone:"062-944-1791",venue:4300,station:808,url:"https://place.map.kakao.com/1664448308",memo:"",lat:35.1449290499367,lng:126.790911555687,tag:"visited"},
+  {id:4,name:"큰남자돼지구이",addr:"남구 군분로52번길 4",cat:"돼지구이",phone:"062-373-5968",venue:5191,station:9359,url:"https://place.map.kakao.com/24925046",memo:"",lat:35.1382593581517,lng:126.893726153916,tag:"visited"},
+  {id:5,name:"완도회포차",addr:"남구 군분로 101",cat:"회",phone:"062-364-3645",venue:4809,station:9057,url:"https://place.map.kakao.com/21315312",memo:"",lat:35.1418256810844,lng:126.890280297288,tag:"visited"},
+  {id:6,name:"어등돌솥뼈해장국 우산점",addr:"광산구 무진대로212번길 13-32",cat:"해장국",phone:"062-431-5600",venue:3267,station:2888,url:"https://place.map.kakao.com/663292663",memo:"",lat:35.1607485600197,lng:126.80537670759,tag:"visited"},
+  {id:7,name:"워크플로우",addr:"서구 상무화원로 19-1",cat:"카페",phone:"",venue:561,station:4796,url:"https://place.map.kakao.com/702470857",memo:"",lat:35.1452101997255,lng:126.842738639614,tag:"visited"},
+  {id:8,name:"서울곱창",addr:"광산구 송정로15번길 71",cat:"곱창·막창",phone:"062-944-1135",venue:3924,station:533,url:"https://place.map.kakao.com/7943585",memo:"",lat:35.1387660650508,lng:126.796510303651,tag:"visited"},
+  {id:9,name:"영명국밥",addr:"광산구 송정로8번길 5",cat:"국밥",phone:"062-942-2727",venue:4363,station:159,url:"https://place.map.kakao.com/16921162",memo:"",lat:35.1367973756266,lng:126.792192001765,tag:"visited"},
+  {id:10,name:"광산나주곰탕",addr:"광산구 상무대로 232",cat:"곰탕",phone:"062-941-4080",venue:4200,station:295,url:"https://place.map.kakao.com/8825003",memo:"",lat:35.1395210882061,lng:126.793128754279,tag:"visited"},
+  {id:11,name:"대광식당",addr:"서구 상무대로695번길 15",cat:"한식",phone:"062-226-3939",venue:502,station:4451,url:"https://place.map.kakao.com/7815872",memo:"",lat:35.14403640595194,lng:126.83913607916692,tag:"unvisited"},
+  {id:12,name:"무등산생고기",addr:"서구 상무화원로18번길 2",cat:"생고기",phone:"062-376-9916",venue:572,station:4758,url:"https://place.map.kakao.com/23480364",memo:"",lat:35.14477441157133,lng:126.84240697565639,tag:"unvisited"},
+  {id:13,name:"원두막",addr:"서구 상무중앙로 6-28",cat:"한식",phone:"062-571-3385",venue:1101,station:5511,url:"https://place.map.kakao.com/12159218",memo:"",lat:35.14789026969,lng:126.850106974933,tag:"unvisited"},
+  {id:14,name:"시민공원계절맛집",addr:"서구 상무공원로 112",cat:"한식",phone:"",venue:778,station:5100,url:"https://place.map.kakao.com/1388248577",memo:"",lat:35.154011700003,lng:126.843217771341,tag:"unvisited"},
+  {id:15,name:"버들동",addr:"광산구 선운로2번길 59-5",cat:"일본식주점",phone:"",venue:5669,station:1688,url:"https://place.map.kakao.com/1201064468",memo:"",lat:35.14650357755727,lng:126.77570759289175,tag:"unvisited"}
 ];
 
 const VENUE = {lat:35.1484587862296,lng:126.838012401668};
@@ -328,7 +337,11 @@ handle.addEventListener('touchmove', e => {
 }, {passive:true});
 handle.addEventListener('touchend', () => { dragStart = null; }, {passive:true});
 
-// Init
+// Fallback: show panel even if SDK fails
+if (isMobile()) setPanelState('peek');
+renderCards();
+
+// Init map
 kakao.maps.load(function() {
   map = new kakao.maps.Map(document.getElementById('map'), {
     center: new kakao.maps.LatLng(VENUE.lat, VENUE.lng),
@@ -417,8 +430,8 @@ function selectPlace(id) {
   if (isMobile() && panelState === 'closed') setPanelState('peek');
   const card = document.querySelector(`.card[data-id="${id}"]`);
   if (card) card.scrollIntoView({behavior:'smooth', block:'nearest'});
-  markers.forEach(m => m.info.close());
-  const m = markers.find(m => m.id === id);
+  markers.forEach(mk => mk.info.close());
+  const m = markers.find(mk => mk.id === id);
   if (m && p) { m.info.open(map, m.marker); }
 }
 
