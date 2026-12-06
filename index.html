@@ -1,0 +1,440 @@
+<title>광주 맛집 가이드</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@700;900&display=swap">
+<style>
+/* Layout: single-column mobile-first card list with sticky filter bar */
+:root {
+  --bg: #FAFAF8;
+  --bg-card: #FFFFFF;
+  --fg: #1A1A1A;
+  --fg-muted: #6B6B6B;
+  --accent: #B8463E;
+  --accent-soft: #F3E8E6;
+  --border: #E8E5E0;
+  --tag-visited: #2D6A4F;
+  --tag-visited-bg: #E9F5EE;
+  --tag-unvisited: #7B6B28;
+  --tag-unvisited-bg: #FBF6E3;
+  --tag-wiki: #4A5899;
+  --tag-wiki-bg: #EAECF6;
+  --radius: 14px;
+  --font-display: 'Noto Serif KR', serif;
+  --font-body: 'Noto Sans KR', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141413;
+    --bg-card: #1E1E1C;
+    --fg: #E8E6E1;
+    --fg-muted: #8A8A85;
+    --accent: #D4756E;
+    --accent-soft: #2E2220;
+    --border: #2E2D2A;
+    --tag-visited: #6FCF97;
+    --tag-visited-bg: #1A2E22;
+    --tag-unvisited: #D4C46A;
+    --tag-unvisited-bg: #2A2718;
+    --tag-wiki: #8B9ADB;
+    --tag-wiki-bg: #1E2038;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141413;
+  --bg-card: #1E1E1C;
+  --fg: #E8E6E1;
+  --fg-muted: #8A8A85;
+  --accent: #D4756E;
+  --accent-soft: #2E2220;
+  --border: #2E2D2A;
+  --tag-visited: #6FCF97;
+  --tag-visited-bg: #1A2E22;
+  --tag-unvisited: #D4C46A;
+  --tag-unvisited-bg: #2A2718;
+  --tag-wiki: #8B9ADB;
+  --tag-wiki-bg: #1E2038;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  background: var(--bg);
+}
+
+/* Hero */
+.hero {
+  text-align: center;
+  padding: 48px 0 32px;
+}
+.hero-label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1.3;
+  margin: 0;
+  text-wrap: balance;
+}
+.hero-sub {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--fg-muted);
+  line-height: 1.6;
+}
+.hero-venue {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 8px 16px;
+  background: var(--accent-soft);
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+  text-decoration: none;
+}
+.hero-venue svg { flex-shrink: 0; }
+
+/* Sort / Filter bar */
+.controls {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 5;
+  background: var(--bg);
+  padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.filter-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.filter-row::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border-radius: 100px;
+  border: 1.5px solid var(--border);
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fg-muted);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.chip.active {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+}
+
+/* Place list */
+.place-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 80px;
+}
+.place-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s;
+}
+.place-card:active {
+  border-color: var(--accent);
+}
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.card-top h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  min-width: 0;
+}
+.tag {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.tag-visited { background: var(--tag-visited-bg); color: var(--tag-visited); }
+.tag-unvisited { background: var(--tag-unvisited-bg); color: var(--tag-unvisited); }
+.tag-wiki { background: var(--tag-wiki-bg); color: var(--tag-wiki); }
+
+.card-category {
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+.card-distances {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.dist-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fg-muted);
+}
+.dist-item svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+.dist-value {
+  font-weight: 700;
+  color: var(--fg);
+}
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+.card-meta a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+}
+.card-memo {
+  font-size: 13px;
+  color: var(--accent);
+  font-style: italic;
+  padding: 6px 10px;
+  background: var(--accent-soft);
+  border-radius: 8px;
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--fg-muted);
+  font-size: 14px;
+}
+
+/* Section divider */
+.section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  padding: 20px 0 4px;
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 24px 0 48px;
+  font-size: 12px;
+  color: var(--fg-muted);
+  line-height: 1.6;
+}
+</style>
+
+<div class="hero">
+  <div class="hero-label">Wedding Restaurant Guide</div>
+  <h1>광주 맛집 가이드</h1>
+  <p class="hero-sub">타지에서 오시는 분들을 위한<br>신랑신부 추천 식당 안내</p>
+  <a class="hero-venue" href="https://place.map.kakao.com/19883134" target="_blank" rel="noopener">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    라붐웨딩홀 · 서구 상무누리로 59
+  </a>
+</div>
+
+<div class="controls">
+  <div class="filter-row" id="categoryFilter">
+    <button class="chip active" data-cat="all">전체</button>
+    <button class="chip" data-cat="visited">가본집</button>
+    <button class="chip" data-cat="unvisited">안가본집</button>
+    <button class="chip" data-cat="wiki">맛집위키</button>
+  </div>
+  <div class="filter-row" id="sortFilter">
+    <button class="chip active" data-sort="venue">식장 가까운순</button>
+    <button class="chip" data-sort="station">기차역 가까운순</button>
+  </div>
+</div>
+
+<div class="place-list" id="placeList"></div>
+
+<div class="footer">
+  맛집위키는 준비중입니다<br>
+  좋은 곳을 알고 계시다면 알려주세요!
+</div>
+
+<script>
+const PLACES = {
+  visited: [
+    {name:"짝태와통골뱅이",address:"북구 저불로69번길 7-6",category:"호프·요리주점",phone:"",venue:6219,station:10531,url:"http://place.map.kakao.com/881016761",memo:"소주 좋아하는 사람들 추천"},
+    {name:"이가네한우방",address:"동구 의재로26번길 6",category:"한우",phone:"062-222-4614",venue:8570,station:12689,url:"http://place.map.kakao.com/8547121",memo:""},
+    {name:"금호식당",address:"광산구 어등대로665번길 3",category:"삼겹살",phone:"062-944-1791",venue:4300,station:808,url:"http://place.map.kakao.com/1664448308",memo:""},
+    {name:"큰남자돼지구이",address:"남구 군분로52번길 4",category:"돼지구이",phone:"062-373-5968",venue:5191,station:9359,url:"http://place.map.kakao.com/24925046",memo:""},
+    {name:"완도회포차",address:"남구 군분로 101",category:"회",phone:"062-364-3645",venue:4809,station:9057,url:"http://place.map.kakao.com/21315312",memo:""},
+    {name:"어등돌솥뼈해장국 우산점",address:"광산구 무진대로212번길 13-32",category:"해장국",phone:"062-431-5600",venue:3267,station:2888,url:"http://place.map.kakao.com/663292663",memo:""},
+    {name:"워크플로우",address:"서구 상무화원로 19-1",category:"카페",phone:"",venue:561,station:4796,url:"http://place.map.kakao.com/702470857",memo:""},
+    {name:"서울곱창",address:"광산구 송정로15번길 71",category:"곱창·막창",phone:"062-944-1135",venue:3924,station:533,url:"http://place.map.kakao.com/7943585",memo:""},
+    {name:"영명국밥",address:"광산구 송정로8번길 5",category:"국밥",phone:"062-942-2727",venue:4363,station:159,url:"http://place.map.kakao.com/16921162",memo:""},
+    {name:"광산나주곰탕",address:"광산구 상무대로 232",category:"곰탕",phone:"062-941-4080",venue:4200,station:295,url:"http://place.map.kakao.com/8825003",memo:""}
+  ],
+  unvisited: [
+    {name:"대광식당",address:"서구 상무대로695번길 15",category:"한식",phone:"062-226-3939",venue:502,station:4451,url:"http://place.map.kakao.com/7815872",memo:""},
+    {name:"무등산생고기",address:"서구 상무화원로18번길 2",category:"생고기",phone:"062-376-9916",venue:572,station:4758,url:"http://place.map.kakao.com/23480364",memo:""},
+    {name:"원두막",address:"서구 상무중앙로 6-28",category:"한식",phone:"062-571-3385",venue:1101,station:5511,url:"http://place.map.kakao.com/12159218",memo:""},
+    {name:"시민공원계절맛집",address:"서구 상무공원로 112",category:"한식",phone:"",venue:778,station:5100,url:"http://place.map.kakao.com/1388248577",memo:""},
+    {name:"버들동",address:"광산구 선운로2번길 59-5",category:"일본식주점",phone:"010-8374-4877",venue:5669,station:1688,url:"http://place.map.kakao.com/1201064468",memo:""}
+  ],
+  wiki: []
+};
+
+function formatDist(m) {
+  return m >= 1000 ? (m / 1000).toFixed(1) + 'km' : m + 'm';
+}
+
+function getShortCategory(cat) {
+  return cat;
+}
+
+const svgVenue = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+const svgStation = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="14" rx="2"/><path d="M4 11h16"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>';
+
+let currentCat = 'all';
+let currentSort = 'venue';
+
+function render() {
+  const list = document.getElementById('placeList');
+  let places = [];
+
+  if (currentCat === 'all' || currentCat === 'visited') {
+    PLACES.visited.forEach(p => places.push({...p, tag: 'visited'}));
+  }
+  if (currentCat === 'all' || currentCat === 'unvisited') {
+    PLACES.unvisited.forEach(p => places.push({...p, tag: 'unvisited'}));
+  }
+  if (currentCat === 'all' || currentCat === 'wiki') {
+    PLACES.wiki.forEach(p => places.push({...p, tag: 'wiki'}));
+  }
+
+  const sortKey = currentSort === 'venue' ? 'venue' : 'station';
+  places.sort((a, b) => a[sortKey] - b[sortKey]);
+
+  if (places.length === 0) {
+    list.innerHTML = '<div class="empty-state">해당 카테고리에 등록된 식당이 없습니다.</div>';
+    return;
+  }
+
+  const nearLabel = currentSort === 'venue' ? '식장' : '역';
+  const nearThreshold = currentSort === 'venue' ? 1500 : 1500;
+  const nearPlaces = places.filter(p => p[sortKey] <= nearThreshold);
+  const farPlaces = places.filter(p => p[sortKey] > nearThreshold);
+
+  let html = '';
+
+  if (nearPlaces.length > 0) {
+    const lbl = currentSort === 'venue' ? '식장 근처' : '역 근처';
+    html += '<div class="section-label">' + lbl + ' · 도보 가능</div>';
+    nearPlaces.forEach(p => { html += cardHTML(p); });
+  }
+  if (farPlaces.length > 0) {
+    if (nearPlaces.length > 0) {
+      html += '<div class="section-label">차량 이동 추천</div>';
+    }
+    farPlaces.forEach(p => { html += cardHTML(p); });
+  }
+
+  list.innerHTML = html;
+}
+
+function cardHTML(p) {
+  const tagLabel = p.tag === 'visited' ? '가본집' : p.tag === 'unvisited' ? '안가본집' : '맛집위키';
+  const tagClass = 'tag-' + p.tag;
+
+  let meta = '';
+  if (p.phone) {
+    meta += '<span>' + p.phone + '</span>';
+  }
+  meta += '<a href="' + p.url + '" target="_blank" rel="noopener">카카오맵</a>';
+
+  let memoHTML = '';
+  if (p.memo) {
+    memoHTML = '<div class="card-memo">"' + p.memo + '"</div>';
+  }
+
+  return '<div class="place-card">' +
+    '<div class="card-top">' +
+      '<h3>' + p.name + '</h3>' +
+      '<span class="tag ' + tagClass + '">' + tagLabel + '</span>' +
+    '</div>' +
+    '<div class="card-category">' + p.category + ' · ' + p.address + '</div>' +
+    '<div class="card-distances">' +
+      '<div class="dist-item">' + svgVenue + '<span>식장 <span class="dist-value">' + formatDist(p.venue) + '</span></span></div>' +
+      '<div class="dist-item">' + svgStation + '<span>송정역 <span class="dist-value">' + formatDist(p.station) + '</span></span></div>' +
+    '</div>' +
+    memoHTML +
+    '<div class="card-meta">' + meta + '</div>' +
+  '</div>';
+}
+
+document.getElementById('categoryFilter').addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  currentCat = chip.dataset.cat;
+  document.querySelectorAll('#categoryFilter .chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  render();
+});
+
+document.getElementById('sortFilter').addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  currentSort = chip.dataset.sort;
+  document.querySelectorAll('#sortFilter .chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  render();
+});
+
+render();
+</script>

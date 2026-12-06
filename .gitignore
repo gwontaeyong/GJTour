@@ -1,0 +1,5 @@
+WORK_LOG.md
+data/
+*.py
+node_modules/
+.env
