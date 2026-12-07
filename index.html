@@ -66,7 +66,7 @@ body {
   flex-direction: column;
 }
 
-#map { flex: 1; min-height: 0; position: relative; }
+#map { flex: 1; min-height: 0; position: relative; touch-action: none; }
 
 .top-bar {
   position: absolute;
@@ -95,6 +95,7 @@ body {
   display: flex; gap: 6px;
   overflow-x: auto; scrollbar-width: none;
   pointer-events: auto; padding-bottom: 4px;
+  touch-action: pan-x;
 }
 .chips-wrap::-webkit-scrollbar { display: none; }
 .chip {
@@ -181,6 +182,7 @@ body {
   padding: 5px 12px; border-radius: 8px; border: 1px solid var(--border);
   background: transparent; font-family: var(--font); font-size: 12px;
   font-weight: 500; color: var(--fg-sub); cursor: pointer; transition: all 0.15s;
+  touch-action: manipulation;
 }
 .sort-btn.active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .panel-toggle {
@@ -204,7 +206,7 @@ body {
   border-radius: 12px; padding: 12px 14px;
   cursor: pointer; transition: all 0.15s;
   display: flex; gap: 12px; align-items: flex-start;
-  flex-shrink: 0;
+  flex-shrink: 0; touch-action: manipulation;
 }
 .card:active, .card.highlight {
   border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent);
