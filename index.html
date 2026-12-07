@@ -311,6 +311,7 @@ body {
   <div class="panel-sort" id="sortBtns">
     <button class="sort-btn active" data-sort="venue">식장에서 가까운순</button>
     <button class="sort-btn" data-sort="station">송정역에서 가까운순</button>
+    <button class="sort-btn" data-sort="myloc">📍 현위치 가까운순</button>
   </div>
   <div class="card-list" id="cardList"></div>
 </div>
@@ -356,6 +357,14 @@ const TAG_CLASS = {'가본집':'visited','안가본집':'unvisited','신부픽':
 
 let map, markers=[], currentCat='all', currentSort='venue', highlightId=null;
 let panelState = 'peek';
+let myLoc = null, myLocMarker = null;
+
+function haversine(lat1,lng1,lat2,lng2) {
+  const R=6371000, toR=Math.PI/180;
+  const dLat=(lat2-lat1)*toR, dLng=(lng2-lng1)*toR;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*toR)*Math.cos(lat2*toR)*Math.sin(dLng/2)**2;
+  return Math.round(R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)));
+}
 
 function formatDist(m){return m>=1000?(m/1000).toFixed(1)+'km':m+'m'}
 
@@ -483,7 +492,12 @@ function getFiltered() {
   if (currentCat === 'all') list = DATA.slice();
   else if (currentCat.startsWith('tag:')) list = DATA.filter(p => p.tags.includes(currentCat.slice(4)));
   else list = DATA.filter(p => p.type === currentCat);
-  list.sort((a,b) => a[currentSort] - b[currentSort]);
+  if (currentSort === 'myloc' && myLoc) {
+    list.sort((a,b) => haversine(myLoc.lat,myLoc.lng,a.lat,a.lng) - haversine(myLoc.lat,myLoc.lng,b.lat,b.lng));
+  } else {
+    const key = currentSort === 'myloc' ? 'venue' : currentSort;
+    list.sort((a,b) => a[key] - b[key]);
+  }
   return list;
 }
 
@@ -532,14 +546,15 @@ function renderCards() {
     const hl = p.id === highlightId ? ' highlight' : '';
     const memo = p.memo ? `<div class="card-memo">"${p.memo}"</div>` : '';
     const phone = p.phone ? `<a href="tel:${p.phone}">${p.phone}</a>` : '';
-    const badge = distBadge(p[refDist]);
+    const myDist = (currentSort === 'myloc' && myLoc) ? haversine(myLoc.lat,myLoc.lng,p.lat,p.lng) : null;
+    const badge = distBadge(myDist !== null ? myDist : p[refDist]);
     const numCls = getNumClass(p.tags);
     return `<div class="card${hl}" data-id="${p.id}">
       <div class="card-num ${numCls}">${i+1}</div>
       <div class="card-body">
         <div class="card-name">${p.name}${tagBadges(p.tags)}</div>
         <div class="card-info">${p.cat} · ${p.addr}</div>
-        <div class="card-dist"><span>식장 <strong>${formatDist(p.venue)}</strong></span><span>송정역 <strong>${formatDist(p.station)}</strong></span>${badge}</div>
+        <div class="card-dist">${myDist !== null ? `<span>📍 <strong>${formatDist(myDist)}</strong></span>` : ''}<span>식장 <strong>${formatDist(p.venue)}</strong></span><span>송정역 <strong>${formatDist(p.station)}</strong></span>${badge}</div>
         ${memo}
         <div class="card-actions"><a class="navi-btn" href="${naviUrl(p)}" target="_blank" rel="noopener">길찾기</a>${phone}<a href="${p.url}" target="_blank" rel="noopener">상세보기</a></div>
       </div>
@@ -590,6 +605,33 @@ document.getElementById('sortBtns').addEventListener('click', e => {
   currentSort = btn.dataset.sort;
   document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
+
+  if (currentSort === 'myloc') {
+    if (myLoc) {
+      map.panTo(new kakao.maps.LatLng(myLoc.lat, myLoc.lng));
+      map.setLevel(5);
+      renderAll();
+    } else if (navigator.geolocation) {
+      btn.textContent = '📍 위치 확인중...';
+      navigator.geolocation.getCurrentPosition(pos => {
+        myLoc = {lat: pos.coords.latitude, lng: pos.coords.longitude};
+        btn.textContent = '📍 현위치 가까운순';
+        if (myLocMarker) myLocMarker.setMap(null);
+        myLocMarker = new kakao.maps.Marker({map, position: new kakao.maps.LatLng(myLoc.lat, myLoc.lng), image: markerImage(createSpecialSvg('📍'),40,40,20,20), zIndex:10});
+        map.panTo(new kakao.maps.LatLng(myLoc.lat, myLoc.lng));
+        map.setLevel(5);
+        renderAll();
+      }, () => {
+        btn.textContent = '📍 현위치 가까운순';
+        alert('위치 정보를 가져올 수 없습니다.\n브라우저 설정에서 위치 권한을 허용해주세요.');
+        currentSort = 'venue';
+        document.querySelector('.sort-btn[data-sort="venue"]').classList.add('active');
+        btn.classList.remove('active');
+      }, {enableHighAccuracy: true, timeout: 10000});
+    }
+    return;
+  }
+
   const target = currentSort === 'station' ? STATION : VENUE;
   map.panTo(new kakao.maps.LatLng(target.lat, target.lng));
   map.setLevel(5);
