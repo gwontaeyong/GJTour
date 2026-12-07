@@ -197,59 +197,76 @@ body {
   overflow-y: auto; overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   flex: 1; min-height: 0;
-  padding: 0 12px 12px;
-  display: flex; flex-direction: column; gap: 8px;
+  padding: 0 10px 12px;
+  display: flex; flex-direction: column; gap: 10px;
 }
 
 .card {
   background: var(--bg-card); border: 1.5px solid var(--border);
-  border-radius: 12px; padding: 12px 14px;
+  border-radius: 14px; overflow: hidden;
   cursor: pointer; transition: all 0.15s;
-  display: flex; gap: 12px; align-items: flex-start;
   flex-shrink: 0; touch-action: manipulation;
 }
 .card:active, .card.highlight {
   border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent);
 }
+.card-top {
+  display: flex; gap: 0; position: relative;
+}
+.card-thumb {
+  width: 100px; height: 100px; object-fit: cover;
+  background: var(--border); flex-shrink: 0;
+}
 .card-num {
-  flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+  position: absolute; top: 6px; left: 6px;
+  width: 24px; height: 24px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  font-size: 11px; font-weight: 700; color: #fff; margin-top: 1px;
+  font-size: 10px; font-weight: 700; color: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
 }
 .card-num.visited { background: var(--visited); }
 .card-num.unvisited { background: var(--unvisited); }
 .card-num.bride { background: var(--bride); }
-.card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.card-name { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.card-info-wrap {
+  flex: 1; min-width: 0; padding: 10px 12px;
+  display: flex; flex-direction: column; justify-content: center; gap: 4px;
+}
+.card-name {
+  font-size: 15px; font-weight: 700;
+  display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+}
+.card-tags { display: flex; gap: 4px; flex-wrap: wrap; }
 .card-tag {
-  font-size: 10px; font-weight: 700; padding: 2px 6px;
+  font-size: 9px; font-weight: 700; padding: 2px 6px;
   border-radius: 4px; letter-spacing: 0.02em; flex-shrink: 0;
 }
 .card-tag.visited { background: var(--visited-bg); color: var(--visited); }
 .card-tag.unvisited { background: var(--unvisited-bg); color: var(--unvisited); }
 .card-tag.bride { background: var(--bride-bg); color: var(--bride); }
-.card-info { font-size: 12px; color: var(--fg-sub); line-height: 1.4; }
+.card-cat { font-size: 12px; color: var(--fg-sub); }
 .card-dist {
-  display: flex; gap: 10px; font-size: 11px; color: var(--fg-hint);
+  display: flex; gap: 8px; font-size: 11px; color: var(--fg-hint);
   font-variant-numeric: tabular-nums; align-items: center; flex-wrap: wrap;
 }
 .card-dist strong { color: var(--fg); font-weight: 600; }
 .dist-badge {
-  font-size: 10px; font-weight: 700; padding: 1px 6px;
+  font-size: 9px; font-weight: 700; padding: 1px 5px;
   border-radius: 4px; flex-shrink: 0;
 }
 .dist-badge.walk { background: var(--walk-bg); color: var(--walk); }
 .dist-badge.drive { background: var(--drive-bg); color: var(--drive); }
-.card-thumb {
-  flex-shrink: 0; width: 60px; height: 60px; border-radius: 8px;
-  object-fit: cover; background: var(--border);
-  align-self: center;
+.card-bottom {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 12px 10px; gap: 6px;
 }
-.card-memo { font-size: 12px; color: var(--accent); margin-top: 1px; }
-.card-actions { display: flex; gap: 6px; margin-top: 3px; flex-wrap: wrap; }
+.card-memo {
+  font-size: 11px; color: var(--fg-hint); font-style: italic;
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.card-actions { display: flex; gap: 5px; flex-shrink: 0; }
 .card-actions a {
-  font-size: 12px; font-weight: 600; color: var(--fg-sub);
-  text-decoration: none; padding: 6px 12px; border-radius: 6px;
+  font-size: 11px; font-weight: 600; color: var(--fg-sub);
+  text-decoration: none; padding: 5px 10px; border-radius: 6px;
   background: var(--bg-sheet); transition: color 0.15s;
   min-height: 32px; display: inline-flex; align-items: center;
 }
@@ -264,7 +281,7 @@ body {
   body { flex-direction: row; }
   #map { flex: 1; height: 100%; }
   .panel {
-    width: 380px; height: 100% !important;
+    width: 400px; height: 100% !important;
     border-top: none; border-left: 1px solid var(--border);
   }
   .panel-handle { display: none; }
@@ -551,21 +568,26 @@ function renderCards() {
 
   container.innerHTML = list.map((p, i) => {
     const hl = p.id === highlightId ? ' highlight' : '';
-    const memo = p.memo ? `<div class="card-memo">"${p.memo}"</div>` : '';
-    const phone = p.phone ? `<a href="tel:${p.phone}">${p.phone}</a>` : '';
+    const memo = p.memo || '';
     const myDist = (currentSort === 'myloc' && myLoc) ? haversine(myLoc.lat,myLoc.lng,p.lat,p.lng) : null;
     const badge = distBadge(myDist !== null ? myDist : p[refDist]);
     const numCls = getNumClass(p.tags);
+    const thumb = p.img ? `<img class="card-thumb" src="${p.img}" alt="" loading="lazy">` : '';
     return `<div class="card${hl}" data-id="${p.id}">
-      <div class="card-num ${numCls}">${i+1}</div>
-      <div class="card-body">
-        <div class="card-name">${p.name}${tagBadges(p.tags)}</div>
-        <div class="card-info">${p.cat} · ${p.addr}</div>
-        <div class="card-dist">${myDist !== null ? `<span>📍 <strong>${formatDist(myDist)}</strong></span>` : ''}<span>식장 <strong>${formatDist(p.venue)}</strong></span><span>송정역 <strong>${formatDist(p.station)}</strong></span>${badge}</div>
-        ${memo}
-        <div class="card-actions"><a class="navi-btn" href="${naviUrl(p)}" target="_blank" rel="noopener">길찾기</a>${phone}<a href="${p.url}" target="_blank" rel="noopener">상세보기</a></div>
+      <div class="card-top">
+        ${thumb}
+        <div class="card-num ${numCls}">${i+1}</div>
+        <div class="card-info-wrap">
+          <div class="card-name">${p.name}</div>
+          <div class="card-tags">${tagBadges(p.tags)}</div>
+          <div class="card-cat">${p.cat}</div>
+          <div class="card-dist">${myDist !== null ? `<span>📍 <strong>${formatDist(myDist)}</strong></span>` : ''}<span>식장 <strong>${formatDist(p.venue)}</strong></span><span>역 <strong>${formatDist(p.station)}</strong></span>${badge}</div>
+        </div>
       </div>
-      ${p.img ? `<img class="card-thumb" src="${p.img}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+      <div class="card-bottom">
+        <div class="card-memo">${memo}</div>
+        <div class="card-actions"><a class="navi-btn" href="${naviUrl(p)}" target="_blank" rel="noopener">길찾기</a><a href="${p.url}" target="_blank" rel="noopener">상세</a></div>
+      </div>
     </div>`;
   }).join('');
 
