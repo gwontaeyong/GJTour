@@ -550,7 +550,13 @@ function renderCards() {
 function selectPlace(id) {
   highlightId = id;
   const p = DATA.find(d => d.id === id);
-  if (p) { map.panTo(new kakao.maps.LatLng(p.lat, p.lng)); map.setLevel(4); }
+  if (p) {
+    map.setLevel(4);
+    map.setCenter(new kakao.maps.LatLng(p.lat, p.lng));
+    const topBar = document.querySelector('.top-bar');
+    const topH = topBar ? topBar.getBoundingClientRect().height : 0;
+    if (topH > 20) map.panBy(0, -topH / 2);
+  }
   renderCards();
   if (isMobile() && panelState === 'closed') setPanelState('peek');
   const card = document.querySelector(`.card[data-id="${id}"]`);
