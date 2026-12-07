@@ -565,7 +565,7 @@ function renderCards() {
         ${memo}
         <div class="card-actions"><a class="navi-btn" href="${naviUrl(p)}" target="_blank" rel="noopener">길찾기</a>${phone}<a href="${p.url}" target="_blank" rel="noopener">상세보기</a></div>
       </div>
-      ${p.img ? `<img class="card-thumb" src="${p.img}" alt="" loading="lazy">` : ''}
+      ${p.img ? `<img class="card-thumb" src="${p.img}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
     </div>`;
   }).join('');
 
