@@ -291,6 +291,9 @@ body {
       <button class="chip active" data-cat="all">전체 29곳</button>
       <button class="chip" data-cat="meal">🍚 식사</button>
       <button class="chip" data-cat="dessert">☕ 디저트</button>
+      <button class="chip" data-cat="tag:가본집">🟢 가본집</button>
+      <button class="chip" data-cat="tag:안가본집">🟡 안가본집</button>
+      <button class="chip" data-cat="tag:신부픽">🩷 신부픽</button>
     </div>
   </div>
 </div>
@@ -475,7 +478,10 @@ function fitBounds() {
 }
 
 function getFiltered() {
-  let list = DATA.filter(p => currentCat==='all' || p.type===currentCat);
+  let list;
+  if (currentCat === 'all') list = DATA.slice();
+  else if (currentCat.startsWith('tag:')) list = DATA.filter(p => p.tags.includes(currentCat.slice(4)));
+  else list = DATA.filter(p => p.type === currentCat);
   list.sort((a,b) => a[currentSort] - b[currentSort]);
   return list;
 }
